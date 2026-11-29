@@ -51,7 +51,9 @@ Read this part.
 Pocketbolt looks at this repository's latest release a few times a day, downloads it
 (about 3 MB, also on mobile data) and installs it when nothing is running and the app is not on
 screen. A file is accepted only if its size and SHA-256 match the release and it is signed with
-the key the installed copy is signed with. Some phones still ask for a tap. An agent can look
+the key the installed copy is signed with. Google Play Protect may ask to scan a version it has
+not seen before, and some phones ask for a tap of their own; an update that was not let through
+waits in Settings, under "Update now". An agent can look
 for one too, with `phone update`. All of it can be turned off in Settings.
 
 ## The agents

@@ -254,6 +254,12 @@ class Updater(private val state: AppState) {
         }
     }
 
+    /** The button: whatever is newest, now. */
+    suspend fun updateNow() {
+        check()
+        if (ready != null) install(asked = true)
+    }
+
     /** Android's answer. Never reached after a successful update: the process is replaced. */
     internal fun answer(i: Intent) {
         val version = ready ?: ""
@@ -267,9 +273,12 @@ class Updater(private val state: AppState) {
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                // A "no" is remembered: the same version is not put to them again by itself.
+                // Someone said no, or let a question pass: Android's, the phone maker's or Play Protect's,
+                // which asks to scan an app it has not seen before. The same version is not put to them
+                // again by itself, but they are told where to find it.
                 prefs.edit().putString("updateDeclined", version).apply()
-                status = "Version $version was not installed. Press Update now when you want it."
+                status = "Version $version was not installed. Press Update now, and allow Play Protect to scan it if it asks."
+                if (!state.phone.onScreen) Notify.install(app, "Pocketbolt $version is ready", "It was not installed. To install it, open Settings in Pocketbolt and press Update now.", null)
             }
             else -> status = "Could not install $version: ${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Android refused it"}"
         }

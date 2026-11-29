@@ -125,8 +125,8 @@ object Notify {
     fun quiet(ctx: Context, text: String) = post(ctx, 3, "Pocketbolt", text, WORK)
 
     /** Android's own install question, which an app that is not on screen may only ask through a notification. */
-    fun install(ctx: Context, title: String, text: String, confirm: Intent) =
-        post(ctx, 4, title, text, ALERT, PendingIntent.getActivity(ctx, 4, confirm, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+    fun install(ctx: Context, title: String, text: String, confirm: Intent?) =
+        post(ctx, 4, title, text, ALERT, confirm?.let { PendingIntent.getActivity(ctx, 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) } ?: open(ctx))
 
     private fun post(ctx: Context, id: Int, title: String, text: String, channel: String = ALERT, open: PendingIntent = open(ctx)) {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&

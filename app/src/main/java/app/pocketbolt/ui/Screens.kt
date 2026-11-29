@@ -244,7 +244,7 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modif
         val up = state.updater
         val scope = rememberCoroutineScope()
         Setting("Pocketbolt ${BuildConfig.VERSION_NAME}", up.status.ifEmpty { "New versions come from github.com/${BuildConfig.REPO}." }) {
-            if (up.ready != null && up.allowed) SmallButton("Update now", filled = true) { scope.launch { up.install(asked = true) } }
+            if (up.ready != null && up.allowed) SmallButton("Update now", filled = true) { scope.launch { up.updateNow() } }
             else if (!up.allowed) SmallButton("Allow") { ctx.startActivity(unknownApps(ctx.packageName)) }
             else SmallButton("Check") { scope.launch { up.check() } }
         }

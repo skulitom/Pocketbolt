@@ -49,21 +49,22 @@ def save(name, recipe):
 
 # ---- the mascot: a bolt that lives in a pocket ------------------------------
 
-BOLT = [[15, 2], [24, 2], [20, 10], [26, 10], [15, 26], [5, 25]]
+BOLT = [[16, 2], [25, 2], [20, 10], [27, 10], [13, 33], [16, 18], [7, 18]]  # both notches: right at 10, left at 18
 
 
 def bolt_ops(eyes='open', mouth='smile', look=0):
     ops = [
         {'op': 'polygon', 'points': BOLT, 'color': 'y'},
         # light from the upper left, shade along the lower right
-        {'op': 'line', 'x': 15, 'y': 3, 'x2': 9, 'y2': 16, 'color': 'h'},
-        {'op': 'line', 'x': 16, 'y': 3, 'x2': 12, 'y2': 11, 'color': 'h'},
-        {'op': 'line', 'x': 23, 'y': 2, 'x2': 19, 'y2': 9, 'color': 'o'},
-        {'op': 'line', 'x': 22, 'y': 3, 'x2': 19, 'y2': 9, 'color': 'o'},
-        {'op': 'line', 'x': 25, 'y': 11, 'x2': 15, 'y2': 25, 'color': 'o'},
-        {'op': 'line', 'x': 24, 'y': 11, 'x2': 19, 'y2': 18, 'color': 'o'},
+        {'op': 'line', 'x': 16, 'y': 3, 'x2': 9, 'y2': 15, 'color': 'h'},
+        {'op': 'line', 'x': 17, 'y': 3, 'x2': 13, 'y2': 10, 'color': 'h'},
+        {'op': 'line', 'x': 24, 'y': 2, 'x2': 20, 'y2': 9, 'color': 'o'},
+        {'op': 'line', 'x': 23, 'y': 3, 'x2': 20, 'y2': 9, 'color': 'o'},
+        {'op': 'line', 'x': 26, 'y': 11, 'x2': 15, 'y2': 30, 'color': 'o'},
+        {'op': 'line', 'x': 25, 'y': 11, 'x2': 18, 'y2': 24, 'color': 'o'},
+        {'op': 'line', 'x': 9, 'y': 18, 'x2': 16, 'y2': 18, 'color': 'o'},
     ]
-    lx, rx = 13 + look, 19 + look
+    lx, rx = 13 + look, 20 + look
     if eyes == 'open':
         for x in (lx, rx):
             ops += [{'op': 'rect', 'x': x, 'y': 10, 'w': 2, 'h': 3, 'color': 'e'}, {'op': 'pixel', 'x': x, 'y': 10, 'color': 'w'}]
@@ -75,7 +76,7 @@ def bolt_ops(eyes='open', mouth='smile', look=0):
             ops += [{'op': 'pixel', 'x': x - 1, 'y': 12, 'color': 'e'}, {'op': 'pixel', 'x': x, 'y': 11, 'color': 'e'},
                     {'op': 'pixel', 'x': x + 1, 'y': 11, 'color': 'e'}, {'op': 'pixel', 'x': x + 2, 'y': 12, 'color': 'e'}]
     ops += [{'op': 'pixel', 'x': lx - 2, 'y': 13, 'color': 'r'}, {'op': 'pixel', 'x': rx + 2, 'y': 13, 'color': 'r'}]
-    mx = 16 + look
+    mx = 17 + look
     if mouth == 'smile':
         ops += [{'op': 'pixel', 'x': mx - 1, 'y': 14, 'color': 'e'}, {'op': 'rect', 'x': mx, 'y': 15, 'w': 2, 'h': 1, 'color': 'e'},
                 {'op': 'pixel', 'x': mx + 2, 'y': 14, 'color': 'e'}]
@@ -85,15 +86,16 @@ def bolt_ops(eyes='open', mouth='smile', look=0):
     return ops
 
 
-W, H, TOP = 32, 40, 6  # TOP: room above the bolt for its hops
+W, H, TOP, RIM = 32, 42, 6, 23  # TOP: room above the bolt for its hops; RIM: where the pocket starts
 PW = 24
 
 
 def pocket_rows():
-    """A jeans pocket: hem, two rows of stitches, sides that come to a blunt point."""
-    inset = [0] * 11 + [0, 2, 5, 8]  # how far each side has moved in, per row
+    """A jeans pocket: hem, stitches, sides that come to a blunt point."""
+    straight = 8
+    inset = [0] * straight + [0, 2, 5, 8]  # how far each side has moved in, per row
     rows = []
-    for y, n in enumerate(inset):
+    for n in inset:
         row = ['.'] * PW
         for x in range(n, PW - n):
             row[x] = 'g'
@@ -102,28 +104,24 @@ def pocket_rows():
         row[PW - n - 2] = 'D'
         row[n] = row[PW - n - 1] = 'k'
         rows.append(row)
-    for x in range(PW):
-        if 0 < x < PW - 1:
-            rows[0][x] = 's'
-            rows[1][x] = 'g'
-            rows[4][x] = 'G' if x < PW - 2 else 'D'
+    for x in range(1, PW - 1):
+        rows[0][x] = 's'
+        rows[1][x] = 'g'
+        rows[4][x] = 'G' if x < PW - 2 else 'D'
     rows[3][PW - 3] = rows[2][PW - 3] = 'G'
     for x in range(3, PW - 4):  # stitches: hem and sides
         if x % 3:
-            rows[3][x] = 's'
-    for y in range(6, 12):
-        if y % 3 != 2:
-            rows[y][2] = 's'
-            rows[y][PW - 4] = 's'
-    for a, b in ((3, 12), (4, 12), (6, 13), (7, 13), (PW - 6, 12), (PW - 5, 12), (PW - 8, 13), (PW - 9, 13)):
-        rows[b][a] = 's'
-    for y in range(11, 14):  # the taper's edge
+            rows[2][x] = 's'
+    for y in (6, 7):
+        rows[y][2] = rows[y][PW - 4] = 's'
+    last = straight + 3
+    for y in range(straight, last):  # the taper's edge
         n, m = inset[y], inset[y + 1]
         for x in list(range(n, m + 1)) + list(range(PW - m - 1, PW - n)):
             rows[y + 1 if x in (m, PW - m - 1) else y][x] = 'k'
     rows.append(['k' if 8 <= x < PW - 8 else '.' for x in range(PW)])
     for x in range(9, PW - 9):
-        rows[14][x] = 'D'
+        rows[last][x] = 'D'
     return [''.join(r) for r in rows]
 
 
@@ -132,9 +130,9 @@ POCKET = pocket_rows()
 
 def mascot(dy=0, dx=0, sparks=(), alert=False, **face):
     layers = [
-        {'name': 'inside', 'ops': [{'op': 'rect', 'x': 5, 'y': TOP + 16, 'w': 22, 'h': 4, 'color': 'i'}]},
+        {'name': 'inside', 'ops': [{'op': 'rect', 'x': 5, 'y': TOP + RIM - 2, 'w': 22, 'h': 4, 'color': 'i'}]},
         {'name': 'bolt', 'x': dx, 'y': TOP + dy, 'ops': bolt_ops(**face)},
-        {'name': 'pocket', 'ops': [{'op': 'grid', 'x': 4, 'y': TOP + 18, 'rows': POCKET}]},
+        {'name': 'pocket', 'ops': [{'op': 'grid', 'x': 4, 'y': TOP + RIM, 'rows': POCKET}]},
     ]
     ops = []
     for x, y, big in sparks:
@@ -183,7 +181,7 @@ def mascot_recipe():
 
 # ---- the README banner: a command appears, Run is tapped, it runs -----------
 
-BW, BH = 176, 72
+BW, BH = 176, 74
 
 
 def banner_recipe():
@@ -215,7 +213,7 @@ def banner_recipe():
             ops.append({'op': 'grid', 'x': x, 'y': y, 'rows': ['..kk....', '.kttk...', '.kttk...', '.kttkkk.', '.kttttmk', 'kkttttmk', 'ktttttmk', 'kttttmmk', '.kttmmk.', '..kkkk..']})
         layers = [{'name': 'scene', 'ops': ops}]
         for l in mascot(dy=dy, sparks=sparks, **face):
-            layers.append({**l, 'x': l.get('x', 0) + 10, 'y': l.get('y', 0) + 20})
+            layers.append({**l, 'x': l.get('x', 0) + 10, 'y': l.get('y', 0) + 18})
         frames.append({'name': f'f{len(frames):02d}', 'duration': ms, 'layers': layers})
 
     add(500, 1, typed=0)
@@ -274,9 +272,12 @@ def rgb(k):
     return tuple(int(v[i:i + 2], 16) for i in (1, 3, 5))
 
 
+ICON = 62
+
+
 def icons(frame):
     fig = frame.crop(frame.getbbox())
-    size = 54  # the 108 dp adaptive icon, at 2 dp a pixel
+    size = ICON  # the 108 dp adaptive icon; the figure fills most of its 66 dp safe zone
     im = Image.new('RGBA', (size, size))
     im.paste(fig, ((size - fig.width) // 2, (size - fig.height) // 2))
     colours = {}
@@ -327,7 +328,7 @@ if __name__ == '__main__':
         t = os.path.join(out, name)
         pb('gif', gif, '--out', t, *extra)
         shutil.copy(t, os.path.join(MEDIA, name))
-    big = Image.new('RGBA', (54, 54), '#173C31')
+    big = Image.new('RGBA', (ICON, ICON), '#173C31')
     big.alpha_composite(icon)
-    big.resize((432, 432), Image.NEAREST).save(os.path.join(MEDIA, 'icon.png'), optimize=True)
+    big.resize((ICON * 8, ICON * 8), Image.NEAREST).save(os.path.join(MEDIA, 'icon.png'), optimize=True)
     print(out)

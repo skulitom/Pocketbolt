@@ -27,7 +27,7 @@ enum class Mood(val first: Int, vararg val ms: Long) {
 }
 
 private const val W = 32
-private const val H = 40
+private const val H = 42
 private const val COLUMNS = 8
 
 /** The bolt in its pocket, [scale] dp to a pixel. Stands still when the person has turned animations off. */

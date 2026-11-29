@@ -2,7 +2,7 @@
  "version": 1,
  "name": "banner",
  "width": 176,
- "height": 72,
+ "height": 74,
  "palette": {
   "k": "#0b1613",
   "h": "#fff3bf",
@@ -52,7 +52,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -150,29 +150,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 27,
+     "y": 25,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -180,65 +180,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -258,7 +270,7 @@
       },
       {
        "op": "rect",
-       "x": 19,
+       "x": 20,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -266,7 +278,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 10,
        "color": "w"
       },
@@ -278,19 +290,19 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -298,7 +310,7 @@
       },
       {
        "op": "pixel",
-       "x": 18,
+       "x": 19,
        "y": 14,
        "color": "e"
       },
@@ -315,29 +327,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -353,7 +362,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -451,29 +460,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -481,65 +490,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -559,7 +580,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -567,7 +588,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -579,19 +600,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -599,7 +620,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -616,29 +637,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -654,7 +672,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -752,29 +770,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -782,65 +800,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -860,7 +890,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -868,7 +898,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -880,19 +910,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -900,7 +930,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -917,29 +947,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -955,7 +982,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -1053,29 +1080,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -1083,65 +1110,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -1161,7 +1200,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -1169,7 +1208,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -1181,19 +1220,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -1201,7 +1240,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -1218,29 +1257,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -1256,7 +1292,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -1354,29 +1390,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -1384,65 +1420,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -1462,7 +1510,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -1470,7 +1518,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -1482,19 +1530,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -1502,7 +1550,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -1519,29 +1567,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -1557,7 +1602,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -1678,29 +1723,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -1708,65 +1753,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -1786,7 +1843,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -1794,7 +1851,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -1806,19 +1863,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -1826,7 +1883,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -1843,29 +1900,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -1881,7 +1935,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -2019,29 +2073,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -2049,65 +2103,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -2127,7 +2193,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -2135,7 +2201,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -2147,19 +2213,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -2167,7 +2233,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -2184,29 +2250,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -2222,7 +2285,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -2360,29 +2423,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -2390,65 +2453,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -2468,7 +2543,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -2476,7 +2551,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -2488,19 +2563,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -2508,7 +2583,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -2525,29 +2600,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -2563,7 +2635,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -2701,29 +2773,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 27,
+     "y": 25,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -2731,65 +2803,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -2809,7 +2893,7 @@
       },
       {
        "op": "rect",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -2817,7 +2901,7 @@
       },
       {
        "op": "pixel",
-       "x": 20,
+       "x": 21,
        "y": 10,
        "color": "w"
       },
@@ -2829,19 +2913,19 @@
       },
       {
        "op": "pixel",
-       "x": 22,
+       "x": 23,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 16,
+       "x": 17,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 17,
+       "x": 18,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -2849,7 +2933,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 14,
        "color": "e"
       },
@@ -2866,29 +2950,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -2904,7 +2985,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -3019,29 +3100,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 23,
+     "y": 21,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -3049,65 +3130,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -3137,14 +3230,8 @@
       },
       {
        "op": "pixel",
-       "x": 18,
-       "y": 12,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
        "x": 19,
-       "y": 11,
+       "y": 12,
        "color": "e"
       },
       {
@@ -3156,6 +3243,12 @@
       {
        "op": "pixel",
        "x": 21,
+       "y": 11,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
        "y": 12,
        "color": "e"
       },
@@ -3167,13 +3260,13 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "rect",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "w": 4,
        "h": 1,
@@ -3181,7 +3274,7 @@
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -3200,29 +3293,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "extras",
@@ -3235,7 +3325,7 @@
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -3251,7 +3341,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -3356,29 +3446,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 21,
+     "y": 19,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -3386,65 +3476,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -3474,14 +3576,8 @@
       },
       {
        "op": "pixel",
-       "x": 18,
-       "y": 12,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
        "x": 19,
-       "y": 11,
+       "y": 12,
        "color": "e"
       },
       {
@@ -3493,6 +3589,12 @@
       {
        "op": "pixel",
        "x": 21,
+       "y": 11,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
        "y": 12,
        "color": "e"
       },
@@ -3504,13 +3606,13 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "rect",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "w": 4,
        "h": 1,
@@ -3518,7 +3620,7 @@
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -3537,29 +3639,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "extras",
@@ -3602,7 +3701,7 @@
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -3618,7 +3717,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -3730,29 +3829,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 21,
+     "y": 19,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -3760,65 +3859,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -3848,14 +3959,8 @@
       },
       {
        "op": "pixel",
-       "x": 18,
-       "y": 12,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
        "x": 19,
-       "y": 11,
+       "y": 12,
        "color": "e"
       },
       {
@@ -3867,6 +3972,12 @@
       {
        "op": "pixel",
        "x": 21,
+       "y": 11,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
        "y": 12,
        "color": "e"
       },
@@ -3878,13 +3989,13 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "rect",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "w": 4,
        "h": 1,
@@ -3892,7 +4003,7 @@
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -3911,29 +4022,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "extras",
@@ -3976,7 +4084,7 @@
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -3992,7 +4100,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -4111,29 +4219,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 23,
+     "y": 21,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -4141,65 +4249,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -4229,14 +4349,8 @@
       },
       {
        "op": "pixel",
-       "x": 18,
-       "y": 12,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
        "x": 19,
-       "y": 11,
+       "y": 12,
        "color": "e"
       },
       {
@@ -4248,6 +4362,12 @@
       {
        "op": "pixel",
        "x": 21,
+       "y": 11,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
        "y": 12,
        "color": "e"
       },
@@ -4259,13 +4379,13 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "rect",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "w": 4,
        "h": 1,
@@ -4273,7 +4393,7 @@
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -4292,29 +4412,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "extras",
@@ -4333,7 +4450,7 @@
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -4349,7 +4466,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -4475,29 +4592,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -4505,65 +4622,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -4593,14 +4722,8 @@
       },
       {
        "op": "pixel",
-       "x": 18,
-       "y": 12,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
        "x": 19,
-       "y": 11,
+       "y": 12,
        "color": "e"
       },
       {
@@ -4612,341 +4735,18 @@
       {
        "op": "pixel",
        "x": 21,
+       "y": 11,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
        "y": 12,
        "color": "e"
       },
       {
        "op": "pixel",
        "x": 11,
-       "y": 13,
-       "color": "r"
-      },
-      {
-       "op": "pixel",
-       "x": 21,
-       "y": 13,
-       "color": "r"
-      },
-      {
-       "op": "pixel",
-       "x": 15,
-       "y": 14,
-       "color": "e"
-      },
-      {
-       "op": "rect",
-       "x": 16,
-       "y": 15,
-       "w": 2,
-       "h": 1,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
-       "x": 18,
-       "y": 14,
-       "color": "e"
-      },
-      {
-       "op": "outline",
-       "color": "k",
-       "diagonal": false
-      }
-     ]
-    },
-    {
-     "name": "pocket",
-     "ops": [
-      {
-       "op": "grid",
-       "x": 4,
-       "y": 24,
-       "rows": [
-        "kssssssssssssssssssssssk",
-        "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
-        "kgggssgssgssgssgssgsgGDk",
-        "kGGGGGGGGGGGGGGGGGGGGGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
-        "........kDDDDDDk........",
-        "........kkkkkkkk........"
-       ]
-      }
-     ],
-     "x": 10,
-     "y": 20
-    }
-   ]
-  },
-  {
-   "name": "f14",
-   "duration": 1600,
-   "layers": [
-    {
-     "name": "scene",
-     "ops": [
-      {
-       "op": "rect",
-       "x": 0,
-       "y": 0,
-       "w": 176,
-       "h": 72,
-       "color": "b"
-      },
-      {
-       "op": "pixel",
-       "x": 6,
-       "y": 8,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 47,
-       "y": 5,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 30,
-       "y": 66,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 8,
-       "y": 67,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 170,
-       "y": 5,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 172,
-       "y": 40,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 4,
-       "y": 44,
-       "color": "l"
-      },
-      {
-       "op": "pixel",
-       "x": 44,
-       "y": 60,
-       "color": "l"
-      },
-      {
-       "op": "text",
-       "x": 53,
-       "y": 7,
-       "text": "POCKETBOLT",
-       "color": "D",
-       "scale": 2
-      },
-      {
-       "op": "text",
-       "x": 52,
-       "y": 6,
-       "text": "POCKETBOLT",
-       "color": "y",
-       "scale": 2
-      },
-      {
-       "op": "rect",
-       "x": 52,
-       "y": 23,
-       "w": 116,
-       "h": 44,
-       "color": "l"
-      },
-      {
-       "op": "rect",
-       "x": 53,
-       "y": 24,
-       "w": 114,
-       "h": 42,
-       "color": "c"
-      },
-      {
-       "op": "text",
-       "x": 57,
-       "y": 28,
-       "text": "> DU -SH DCIM/*",
-       "color": "t"
-      },
-      {
-       "op": "text",
-       "x": 57,
-       "y": 38,
-       "text": "3.4G  CAMERA",
-       "color": "m"
-      },
-      {
-       "op": "text",
-       "x": 57,
-       "y": 47,
-       "text": "812M  SCREENSHOTS",
-       "color": "m"
-      },
-      {
-       "op": "text",
-       "x": 57,
-       "y": 56,
-       "text": "96M   EDITED",
-       "color": "m"
-      },
-      {
-       "op": "text",
-       "x": 141,
-       "y": 56,
-       "text": "DONE",
-       "color": "g"
-      }
-     ]
-    },
-    {
-     "name": "inside",
-     "ops": [
-      {
-       "op": "rect",
-       "x": 5,
-       "y": 22,
-       "w": 22,
-       "h": 4,
-       "color": "i"
-      }
-     ],
-     "x": 10,
-     "y": 20
-    },
-    {
-     "name": "bolt",
-     "x": 10,
-     "y": 26,
-     "ops": [
-      {
-       "op": "polygon",
-       "points": [
-        [
-         15,
-         2
-        ],
-        [
-         24,
-         2
-        ],
-        [
-         20,
-         10
-        ],
-        [
-         26,
-         10
-        ],
-        [
-         15,
-         26
-        ],
-        [
-         5,
-         25
-        ]
-       ],
-       "color": "y"
-      },
-      {
-       "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
-       "x": 16,
-       "y": 3,
-       "x2": 12,
-       "y2": 11,
-       "color": "h"
-      },
-      {
-       "op": "line",
-       "x": 23,
-       "y": 2,
-       "x2": 19,
-       "y2": 9,
-       "color": "o"
-      },
-      {
-       "op": "line",
-       "x": 22,
-       "y": 3,
-       "x2": 19,
-       "y2": 9,
-       "color": "o"
-      },
-      {
-       "op": "line",
-       "x": 25,
-       "y": 11,
-       "x2": 15,
-       "y2": 25,
-       "color": "o"
-      },
-      {
-       "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
-       "y2": 18,
-       "color": "o"
-      },
-      {
-       "op": "rect",
-       "x": 14,
-       "y": 10,
-       "w": 2,
-       "h": 3,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
-       "x": 14,
-       "y": 10,
-       "color": "w"
-      },
-      {
-       "op": "rect",
-       "x": 20,
-       "y": 10,
-       "w": 2,
-       "h": 3,
-       "color": "e"
-      },
-      {
-       "op": "pixel",
-       "x": 20,
-       "y": 10,
-       "color": "w"
-      },
-      {
-       "op": "pixel",
-       "x": 12,
        "y": 13,
        "color": "r"
       },
@@ -4989,29 +4789,364 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
+    }
+   ]
+  },
+  {
+   "name": "f14",
+   "duration": 1600,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 74,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 56,
+       "text": "96M   EDITED",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 141,
+       "y": 56,
+       "text": "DONE",
+       "color": "g"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 27,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 18
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 24,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         16,
+         2
+        ],
+        [
+         25,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         27,
+         10
+        ],
+        [
+         13,
+         33
+        ],
+        [
+         16,
+         18
+        ],
+        [
+         7,
+         18
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 9,
+       "y2": 15,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 2,
+       "x2": 20,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 3,
+       "x2": 20,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 18,
+       "y2": 24,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 9,
+       "y": 18,
+       "x2": 16,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 10,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 10,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 21,
+       "y": 10,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 10,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 13,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 23,
+       "y": 13,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 17,
+       "y": 14,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 18,
+       "y": 15,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 14,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 29,
+       "rows": [
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggggk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 18
     }
    ]
   },
@@ -5027,7 +5162,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -5153,29 +5288,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -5183,65 +5318,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -5255,7 +5402,7 @@
       },
       {
        "op": "rect",
-       "x": 19,
+       "x": 20,
        "y": 12,
        "w": 2,
        "h": 1,
@@ -5269,19 +5416,19 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -5289,7 +5436,7 @@
       },
       {
        "op": "pixel",
-       "x": 18,
+       "x": 19,
        "y": 14,
        "color": "e"
       },
@@ -5306,29 +5453,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   },
@@ -5344,7 +5488,7 @@
        "x": 0,
        "y": 0,
        "w": 176,
-       "h": 72,
+       "h": 74,
        "color": "b"
       },
       {
@@ -5470,29 +5614,29 @@
       {
        "op": "rect",
        "x": 5,
-       "y": 22,
+       "y": 27,
        "w": 22,
        "h": 4,
        "color": "i"
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     },
     {
      "name": "bolt",
      "x": 10,
-     "y": 26,
+     "y": 24,
      "ops": [
       {
        "op": "polygon",
        "points": [
         [
-         15,
+         16,
          2
         ],
         [
-         24,
+         25,
          2
         ],
         [
@@ -5500,65 +5644,77 @@
          10
         ],
         [
-         26,
+         27,
          10
         ],
         [
-         15,
-         26
+         13,
+         33
         ],
         [
-         5,
-         25
+         16,
+         18
+        ],
+        [
+         7,
+         18
         ]
        ],
        "color": "y"
       },
       {
        "op": "line",
-       "x": 15,
-       "y": 3,
-       "x2": 9,
-       "y2": 16,
-       "color": "h"
-      },
-      {
-       "op": "line",
        "x": 16,
        "y": 3,
-       "x2": 12,
-       "y2": 11,
+       "x2": 9,
+       "y2": 15,
        "color": "h"
       },
       {
        "op": "line",
-       "x": 23,
+       "x": 17,
+       "y": 3,
+       "x2": 13,
+       "y2": 10,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 24,
        "y": 2,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 22,
+       "x": 23,
        "y": 3,
-       "x2": 19,
+       "x2": 20,
        "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 26,
+       "y": 11,
+       "x2": 15,
+       "y2": 30,
        "color": "o"
       },
       {
        "op": "line",
        "x": 25,
        "y": 11,
-       "x2": 15,
-       "y2": 25,
+       "x2": 18,
+       "y2": 24,
        "color": "o"
       },
       {
        "op": "line",
-       "x": 24,
-       "y": 11,
-       "x2": 19,
+       "x": 9,
+       "y": 18,
+       "x2": 16,
        "y2": 18,
        "color": "o"
       },
@@ -5578,7 +5734,7 @@
       },
       {
        "op": "rect",
-       "x": 19,
+       "x": 20,
        "y": 10,
        "w": 2,
        "h": 3,
@@ -5586,7 +5742,7 @@
       },
       {
        "op": "pixel",
-       "x": 19,
+       "x": 20,
        "y": 10,
        "color": "w"
       },
@@ -5598,19 +5754,19 @@
       },
       {
        "op": "pixel",
-       "x": 21,
+       "x": 22,
        "y": 13,
        "color": "r"
       },
       {
        "op": "pixel",
-       "x": 15,
+       "x": 16,
        "y": 14,
        "color": "e"
       },
       {
        "op": "rect",
-       "x": 16,
+       "x": 17,
        "y": 15,
        "w": 2,
        "h": 1,
@@ -5618,7 +5774,7 @@
       },
       {
        "op": "pixel",
-       "x": 18,
+       "x": 19,
        "y": 14,
        "color": "e"
       },
@@ -5635,29 +5791,26 @@
       {
        "op": "grid",
        "x": 4,
-       "y": 24,
+       "y": 29,
        "rows": [
         "kssssssssssssssssssssssk",
         "kggggggggggggggggggggggk",
-        "kggggggggggggggggggggGDk",
         "kgggssgssgssgssgssgsgGDk",
+        "kggggggggggggggggggggGDk",
         "kGGGGGGGGGGGGGGGGGGGGGDk",
         "kggggggggggggggggggggGDk",
         "kgsgggggggggggggggggsGDk",
         "kgsgggggggggggggggggsGDk",
-        "kggggggggggggggggggggGDk",
-        "kgsgggggggggggggggggsGDk",
-        "kgsgggggggggggggggggsGDk",
         "kkgggggggggggggggggggGkk",
-        "..kkkgggggggggggggskkk..",
-        ".....kkkgggggggskkk.....",
+        "..kkkggggggggggggggkkk..",
+        ".....kkkggggggggkkk.....",
         "........kDDDDDDk........",
         "........kkkkkkkk........"
        ]
       }
      ],
      "x": 10,
-     "y": 20
+     "y": 18
     }
    ]
   }

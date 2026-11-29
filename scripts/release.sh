@@ -30,8 +30,10 @@ tools="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
 badging="$("$tools/aapt2" dump badging "$apk")"
 grep -q "name='app.pocketbolt' versionCode='[0-9]*' versionName='$version'" <<<"$badging" || { echo "wrong app or version"; exit 1; }
 ! grep -q application-debuggable <<<"$badging" || { echo "debuggable"; exit 1; }
-"$tools/apksigner$bat" verify --print-certs "$apk" | grep -q "SHA-256 digest: $cert" || { echo "not signed with the release key"; exit 1; }
-unzip -l "$apk" | grep -q lib/arm64-v8a/libproot.so || { echo "proot is missing"; exit 1; }
+certs="$("$tools/apksigner$bat" verify --print-certs "$apk")"
+grep -q "SHA-256 digest: $cert" <<<"$certs" || { echo "not signed with the release key"; exit 1; }
+files="$(unzip -l "$apk")"
+grep -q lib/arm64-v8a/libproot.so <<<"$files" || { echo "proot is missing"; exit 1; }
 
 src="$out/third-party-sources-$version"
 mkdir -p "$src"

@@ -3,6 +3,7 @@ package app.pocketbolt.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,12 +12,15 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -27,8 +31,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -46,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -53,6 +58,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.pocketbolt.appState
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
@@ -62,7 +69,7 @@ import app.pocketbolt.runs.RunState
 import app.pocketbolt.runs.Target
 import kotlinx.coroutines.delay
 
-private val shape = RoundedCornerShape(12.dp)
+private val shape = RoundedCornerShape(16.dp)
 
 @Composable
 fun CardBox(accent: Boolean = false, content: @Composable () -> Unit) {
@@ -77,11 +84,18 @@ fun CardBox(accent: Boolean = false, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun SmallButton(label: String, filled: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
-    val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-    val m = Modifier.heightIn(min = 40.dp)
-    if (filled) Button(onClick, m, enabled, contentPadding = pad) { Text(label) }
-    else OutlinedButton(onClick, m, enabled, contentPadding = pad) { Text(label) }
+fun SmallButton(label: String, filled: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
+    val pad = PaddingValues(horizontal = 18.dp, vertical = 0.dp)
+    val m = Modifier.heightIn(min = 44.dp)
+    val inside: @Composable () -> Unit = {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(label)
+    }
+    if (filled) Button(onClick, m, enabled, contentPadding = pad) { inside() }
+    else OutlinedButton(onClick, m, enabled, contentPadding = pad, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { inside() }
 }
 
 @Composable
@@ -106,7 +120,34 @@ private fun CopyButton(text: () -> String) {
     val ctx = LocalContext.current
     var done by remember { mutableStateOf(false) }
     LaunchedEffect(done) { if (done) { delay(1200); done = false } }
-    TextButton({ copy(ctx, text()); done = true }) { Text(if (done) "Copied" else "Copy", style = MaterialTheme.typography.bodySmall) }
+    IconBtn(if (done) Icons.check else Icons.copy, if (done) "Copied" else "Copy", MaterialTheme.colorScheme.onSurfaceVariant, 18) { copy(ctx, text()); done = true }
+}
+
+/** Long output, with the whole screen to itself. */
+@Composable
+fun FullText(title: String, text: String, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    var wrap by rememberSaveable { mutableStateOf(true) }
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Column(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconBtn(Icons.close, "Close", onClick = onClose)
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                IconBtn(Icons.wrap, if (wrap) "Do not wrap lines" else "Wrap lines", if (wrap) c.primary else c.onSurfaceVariant, 20) { wrap = !wrap }
+                CopyButton { text }
+                IconBtn(Icons.share, "Share", c.onSurfaceVariant, 20) { shareText(ctx, text.takeLast(100_000)) }
+            }
+            val scroll = rememberScrollState()
+            LaunchedEffect(Unit) { scroll.scrollTo(scroll.maxValue) }
+            SelectionContainer(Modifier.weight(1f)) {
+                Text(
+                    text, Modifier.fillMaxSize().verticalScroll(scroll).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState())).padding(16.dp),
+                    style = Mono, softWrap = wrap, color = c.onSurface,
+                )
+            }
+        }
+    }
 }
 
 private fun targetName(t: Target) = if (t == Target.LINUX) "Ubuntu" else "Android shell"
@@ -126,7 +167,7 @@ fun CodeCard(chat: Chat?, key: String, b: Md.Block.Code) {
         // Not until the fence is closed: half a command must never be runnable.
         if (target != null && chat != null && b.closed && b.code.isNotBlank()) {
             Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
-                SmallButton("Run", filled = true) { chat.runBlock(key, b.code, target) }
+                SmallButton("Run", filled = true, icon = Icons.play) { chat.runBlock(key, b.code, target) }
             }
         }
     }
@@ -212,8 +253,8 @@ private fun Proposal(r: Run) {
     } else {
         Code(r.command, command = true)
     }
-    Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        SmallButton("Run", filled = true) { state.runs.start(r.id, if (editing) text else null) }
+    Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SmallButton("Run", filled = true, icon = Icons.play) { state.runs.start(r.id, if (editing) text else null) }
         SmallButton(if (editing) "Undo edit" else "Edit") { if (editing) text = r.command; editing = !editing }
         SmallButton("Skip") { state.runs.dismiss(r.id) }
     }
@@ -241,6 +282,8 @@ private fun Ran(r: Run, showCommand: Boolean) {
             Text(tick.let { "%.0f s".format(r.seconds) }, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             SmallButton("Stop") { state.runs.stop(r.id) }
         } else {
+            var full by remember { mutableStateOf(false) }
+            if (full) FullText(r.command.lineSequence().first(), remember(r.id) { state.runs.log(r.id).takeIf { it.exists() }?.readText()?.takeLast(200_000).orEmpty() }) { full = false }
             val ok = r.state == RunState.EXITED && r.exit == 0
             val label = when (r.state) {
                 RunState.EXITED -> if (ok) "Done" else "Failed with exit code ${r.exit}"
@@ -253,6 +296,7 @@ private fun Ran(r: Run, showCommand: Boolean) {
                 Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium,
                 color = if (ok) c.primary else c.error,
             )
+            if (r.lines > 8) IconBtn(Icons.fullscreen, "Show the whole output", c.onSurfaceVariant, 18) { full = true }
             if (!open && tail.isNotEmpty()) TextButton({ open = true }) { Text("Show output") }
         }
     }

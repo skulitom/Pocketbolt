@@ -1,0 +1,155 @@
+package app.pocketbolt
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
+import androidx.core.content.ContextCompat
+import app.pocketbolt.chat.Chat
+import app.pocketbolt.chat.Item
+import app.pocketbolt.engine.Answer
+import app.pocketbolt.runs.Run
+import app.pocketbolt.ui.visible
+
+/** Everything the app says while it is not on screen. One notification per chat, replaced as things move on. */
+object Notify {
+    const val WORK = "work"
+    private const val ALERT = "alert"
+    private const val DONE = "done"
+    private var next = 100
+
+    fun channels(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(WORK, "Working", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(ALERT, "Needs you", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(DONE, "Finished", NotificationManager.IMPORTANCE_DEFAULT))
+    }
+
+    /** Opens the app, at a chat if one is named. */
+    fun open(ctx: Context, chat: String = ""): PendingIntent = PendingIntent.getActivity(
+        ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).apply {
+            // In the data, not an extra: pending intents that differ only in extras are one and the same.
+            if (chat.isNotEmpty()) data = Uri.fromParts("pocketbolt", chat, null)
+        },
+        PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** A button that does something without opening the app. [unlocked]: only on an unlocked phone. */
+    fun action(ctx: Context, label: String, what: String, chat: String, item: String = "", unlocked: Boolean = false): Notification.Action =
+        Notification.Action.Builder(
+            null as Icon?, label,
+            PendingIntent.getBroadcast(
+                ctx, 0, Intent(ctx, ActionReceiver::class.java).setAction(what).setData(Uri.fromParts("pocketbolt", "$chat/$item", null)),
+                PendingIntent.FLAG_IMMUTABLE,
+            ),
+        ).apply { if (unlocked && Build.VERSION.SDK_INT >= 31) setAuthenticationRequired(true) }.build()
+
+    private fun id(chat: String) = 1000 + (chat.hashCode() and 0xFFFFF)
+
+    fun clear(ctx: Context, chat: String) = ctx.getSystemService(NotificationManager::class.java).cancel(id(chat))
+
+    /** Markdown as it would be read out: no marks, no tables. */
+    internal fun plain(s: String): String = s.lineSequence()
+        .filterNot { it.trimStart().startsWith("|") || it.trimStart().startsWith("```") || it.trim().matches(Regex("-{3,}")) }
+        .map { it.replace(Regex("^\\s*(#{1,6}|>)\\s+"), "").replace(Regex("\\*\\*|__|`"), "").replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1") }
+        .joinToString("\n").replace(Regex("\n{2,}"), "\n").trim()
+
+    /**
+     * What may be approved from a notification: a command short enough to be seen whole on the one
+     * line a folded notification shows. Anything else has to be read in the app first.
+     */
+    internal fun fits(text: String) = text.isNotBlank() && text.length <= 32 && '\n' !in text
+
+    /** The command comes first: what an agent says about it is no reason to approve it unread. */
+    fun run(ctx: Context, c: Chat, r: Run) {
+        val shown = visible(r.command)
+        post(
+            ctx, id(c.meta.id), "Run this command?", shown + (if (r.why.isEmpty()) "" else "\n\n" + r.why), ALERT, open(ctx, c.meta.id),
+            listOfNotNull(
+                if (fits(shown)) action(ctx, "Run", ActionReceiver.RUN, c.meta.id, r.id, unlocked = true) else null,
+                action(ctx, "Skip", ActionReceiver.SKIP, c.meta.id, r.id),
+            ),
+        )
+    }
+
+    fun ask(ctx: Context, c: Chat, a: Item.Ask) {
+        val shown = visible(a.detail)
+        val plain = a.questions.isEmpty() && a.tool != "ExitPlanMode"
+        post(
+            ctx, id(c.meta.id), if (plain) "Allow this?" else if (a.questions.isEmpty()) "A plan is ready" else a.questions.first().text,
+            if (plain) listOf(shown, a.title).filter { it.isNotBlank() }.distinct().joinToString("\n\n") else a.title, ALERT, open(ctx, c.meta.id),
+            if (!plain) emptyList() else listOfNotNull(
+                if (fits(shown)) action(ctx, "Allow", ActionReceiver.ALLOW, c.meta.id, a.id, unlocked = true) else null,
+                action(ctx, "Deny", ActionReceiver.DENY, c.meta.id, a.id),
+            ),
+        )
+    }
+
+    fun finished(ctx: Context, c: Chat, agent: String, error: String?) = post(
+        ctx, id(c.meta.id), if (error == null) "$agent is done: ${c.meta.title}" else "$agent stopped: ${c.meta.title}",
+        plain(error ?: c.lastWords).take(500), DONE, open(ctx, c.meta.id),
+    )
+
+    fun message(ctx: Context, text: String) = post(ctx, next++, "Pocketbolt", text)
+
+    /** Without a sound: nice to know, nothing to do. */
+    fun quiet(ctx: Context, text: String) = post(ctx, 3, "Pocketbolt", text, WORK)
+
+    /** Android's own install question, which an app that is not on screen may only ask through a notification. */
+    fun install(ctx: Context, title: String, text: String, confirm: Intent?) =
+        post(ctx, 4, title, text, ALERT, confirm?.let { PendingIntent.getActivity(ctx, 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) } ?: open(ctx))
+
+    private fun post(
+        ctx: Context, id: Int, title: String, text: String, channel: String = ALERT, open: PendingIntent = open(ctx),
+        actions: List<Notification.Action> = emptyList(),
+    ) {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        channels(ctx)
+        val n = Notification.Builder(ctx, channel)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title)
+            .setContentText(text.lineSequence().firstOrNull().orEmpty())
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            // Each stands alone: Android would otherwise fold a question into the "working" notification.
+            .setGroup("n$id")
+            .apply { actions.forEach { addAction(it) } }
+            .build()
+        ctx.getSystemService(NotificationManager::class.java).notify(id, n)
+    }
+}
+
+/** The buttons on notifications. Not exported: only this app's own pending intents reach it. */
+class ActionReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, i: Intent) {
+        val (chat, item) = i.data?.schemeSpecificPart?.split('/', limit = 2)?.takeIf { it.size == 2 } ?: return
+        val s = ctx.appState
+        val c = s.chats.firstOrNull { it.meta.id == chat } ?: return
+        when (i.action) {
+            STOP -> c.interrupt()
+            RUN -> s.runs.start(item)
+            SKIP -> s.runs.dismiss(item)
+            ALLOW, DENY -> c.items.firstOrNull { it is Item.Ask && it.id == item && it.answer.isEmpty() }?.let { a ->
+                if (i.action == ALLOW) c.answer(a as Item.Ask, Answer.Allow, "Allowed") else c.answer(a as Item.Ask, Answer.Deny("The user declined this."), "Denied")
+            }
+        }
+        Notify.clear(ctx, chat)
+    }
+
+    companion object {
+        const val STOP = "stop"
+        const val RUN = "run"
+        const val SKIP = "skip"
+        const val ALLOW = "allow"
+        const val DENY = "deny"
+    }
+}

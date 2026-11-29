@@ -11,7 +11,7 @@ plugins {
 val signing = file(System.getenv("POCKETBOLT_SIGNING") ?: "${System.getProperty("user.home")}/.android/pocketbolt-release.properties")
     .takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
-val version = providers.gradleProperty("appVersion").orNull ?: "0.2.2"
+val version = providers.gradleProperty("appVersion").orNull ?: "0.3.0"
 
 android {
     namespace = "app.pocketbolt"
@@ -41,7 +41,8 @@ android {
             signingConfig = key
         }
         release {
-            ndk { abiFilters += "arm64-v8a" }
+            // -Pabi=x86_64: to look at the shrunk build on an emulator.
+            ndk { abiFilters += providers.gradleProperty("abi").orNull ?: "arm64-v8a" }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

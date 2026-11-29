@@ -4,6 +4,7 @@
  Android app (Kotlin, Compose)                      guest (Ubuntu under proot)
  ─────────────────────────────                      ──────────────────────────
  ui/       chat, run cards, setup, mascot (art/build.py)
+ Inbox     files other apps share     Notify   notifications and their buttons
  update/   new versions, from GitHub releases
  chat/     one Chat per conversation
  engine/   Engine ◀── stream-json / JSON-RPC ─────▶ claude, codex, agy
@@ -55,9 +56,13 @@ Command output reaches the agent inside a tag with a random name, marked as data
 that text printed by a command cannot close the tag and speak as the person.
 
 **Auto by default, with the maker's own reviewer.** Each agent starts in its "works on
-its own" mode: Claude's `auto`, Codex's `auto_review`, Antigravity's `auto`. The modes
-that skip every check are not offered: these are the person's real files, shared
-storage has no undo, and there is no sandbox underneath.
+its own" mode: Claude's `auto`, Codex's `auto_review`, Antigravity's `auto`.
+
+**Full access is a choice, and Pocketbolt's own.** So that an agent can work unattended, a
+person can give it full access: explained and confirmed once per agent, shown in amber
+wherever it applies, never a starting point. It is not a CLI's skip-all-checks flag: the
+CLI runs in its asking mode, and `Chat` answers "allow". Questions only a person can answer
+(a choice, a go-ahead for a plan) still wait for them.
 
 **Connectors are off.** A Claude account's connectors (mail, drive, calendar) would
 attach to every chat, at a large cost in context, and would put a mailbox within reach
@@ -75,6 +80,19 @@ checks the last three again. Nobody who can push to the repository can publish a
 without the release key, which is on no server. It installs when no command or agent is
 running and the app is not on screen. A "no" to Android's question is remembered for that
 version.
+
+**Nothing is approved unread, notifications included.** A notification's quick button is
+there only when the whole command fits on the one line a folded notification shows, and
+only on an unlocked phone; the agent's description of it comes after, never instead.
+
+**Files come in as themselves.** What another app shares, or the person attaches, is passed
+to the agent as a path: the original where it is in shared storage, so that work happens on
+the real file, otherwise a copy in `/pocketbolt/inbox/<chat>/`, deleted with the chat. Only
+`content:` links are taken, and never ones from this app's own provider, so that no other
+app can make Pocketbolt hand an agent its private files.
+
+**A turn that was cut off says so.** If Android kills the app mid-turn, the chat ends with a
+note and a Continue button.
 
 **The phone may sleep while a card waits.** A foreground service keeps the process
 alive while anything is open, but the CPU wake lock is held only while a command or an

@@ -13,13 +13,18 @@ photos, downloads and documents. No PC, no server, no root, no terminal.
   see the live output, the exit code and the log. You can edit the command first, type into
   it while it runs, or stop it.
 - **Agents also work on their own.** In Auto mode they run commands themselves and hand you
-  one only when it needs you. Each agent has an "Ask first" mode too.
+  one only when it needs you. "Ask first" asks before each step; "Full access" never asks.
+- **In the background.** They keep going while you use other apps, and tell you when they are
+  done or need you.
+- **Share into it.** Send photos, files or text from any app to an agent, or attach them with +.
 - **A real Linux.** Ubuntu 24.04 with `apt`, Python, Node, ffmpeg and whatever else you
   install, plus Android's own shell.
 - **Your subscription.** Sign in to each agent with its maker's own sign-in. Pick the agent,
   model and effort per chat.
 - **Slash commands and `@file`**, with suggestions as you type.
 - **Updates itself** from this repository's releases.
+
+![Three screens: the start of a chat with ideas to tap, a chat where an agent offers a command with Run, Edit and Skip, and the list of chats](docs/media/screens.png)
 
 ## Before you install
 
@@ -28,7 +33,8 @@ Read this part.
 - **Agents act on your real files.** With "All files access" on, an agent can change, move or
   delete anything in shared storage, and Android has no undo. Agents start in Auto, where the
   maker's own reviewer is the only thing between them and your files. Switch an agent to "Ask
-  first" in the chat if you would rather approve each step. Leave file access off and it sees
+  first" in the chat if you would rather approve each step. "Full access" removes the reviewer
+  too: only give it for work you could redo. Leave file access off and it sees
   only its own folder.
 - **proot is not a sandbox.** What runs inside can reach everything the app can, including
   the agents' sign-ins.

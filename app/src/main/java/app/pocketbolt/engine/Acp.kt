@@ -57,6 +57,7 @@ object AntigravitySpec : EngineSpec {
         Choice("default", "Ask first", "Asks before it edits files or runs commands"),
         Choice("accept-edits", "Edit freely", "Edits files without asking; still asks before commands"),
         Choice("plan", "Plan only", "Reads and proposes; changes nothing"),
+        FULL_ACCESS,
     )
 
     /** `agy models` exits 0 either way, so this looks at what it says. It costs no tokens. */
@@ -157,7 +158,7 @@ class AcpEngine(
                 synchronized(lock) { session = id }
                 modeIds = ok.o("modes").a("availableModes").mapNotNull { m -> (m as? JsonObject)?.s("id") }
                 currentMode = ok.o("modes").s("currentModeId").orEmpty()
-                applyMode(opts.mode) { pump() }
+                applyMode(native(opts.mode)) { pump() }
             }
         }
     }
@@ -231,7 +232,7 @@ class AcpEngine(
         }
     }
 
-    override fun setMode(mode: String) = applyMode(mode) { }
+    override fun setMode(mode: String) = applyMode(native(mode)) { }
 
     /** [then] runs once the mode is settled, so that a first prompt never runs in the wrong one. */
     private fun applyMode(mode: String, then: () -> Unit) {

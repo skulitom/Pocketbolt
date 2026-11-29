@@ -10,6 +10,7 @@ import app.pocketbolt.engine.Choice
 import app.pocketbolt.engine.Engine
 import app.pocketbolt.engine.EngineEvent
 import app.pocketbolt.engine.Engines
+import app.pocketbolt.engine.FULL
 import app.pocketbolt.engine.LaunchOptions
 import app.pocketbolt.engine.Question
 import app.pocketbolt.guest.Guest
@@ -29,7 +30,7 @@ import kotlinx.serialization.Serializable
 sealed interface Item {
     @Serializable
     @SerialName("user")
-    data class User(val text: String) : Item
+    data class User(val text: String, val files: List<Attachment> = emptyList()) : Item
 
     /** [key] stays stable while the text streams in, and identifies the code blocks inside it. */
     @Serializable
@@ -67,8 +68,12 @@ sealed interface Item {
 
     @Serializable
     @SerialName("note")
-    data class Note(val text: String, val error: Boolean = false) : Item
+    data class Note(val text: String, val error: Boolean = false, /** Offer to carry on. */ val resume: Boolean = false) : Item
 }
+
+/** A file handed to the agent. [path] is where it sees it. */
+@Serializable
+data class Attachment(val path: String, val name: String, val image: Boolean = false)
 
 @Serializable
 data class Q(val text: String, val header: String, val options: List<Pair<String, String>>, val multi: Boolean)
@@ -86,6 +91,10 @@ data class ChatMeta(
     val cwd: String = "/root",
     val created: Long = System.currentTimeMillis(),
     val updated: Long = System.currentTimeMillis(),
+    /** A turn is running. Still true after a restart means it was cut off. */
+    val running: Boolean = false,
+    /** Something happened that the person has not seen. */
+    val unread: Boolean = false,
 )
 
 @Serializable
@@ -105,6 +114,8 @@ class Chat(
     private val connectors: () -> Boolean,
     private val onNeedsSignIn: (Chat) -> Unit,
     private val onLearn: (Chat, EngineEvent) -> Unit,
+    private val onAsk: (Chat, Item.Ask) -> Unit,
+    private val onTurnEnd: (Chat, String?) -> Unit,
 ) {
     var meta by mutableStateOf(meta)
         private set
@@ -138,21 +149,58 @@ class Chat(
 
     val alive get() = engine != null
 
-    fun send(text: String) {
+    /** What is being written but has not been sent. */
+    var draft by mutableStateOf("")
+    val attachments = mutableStateListOf<Attachment>()
+
+    /** When the current turn began. */
+    var since = 0L
+        private set
+
+    /** What the agent is doing, in a few words. */
+    val step: String
+        get() = (items.lastOrNull { it !is Item.User } as? Item.Tool)?.takeIf { !it.done }?.title.orEmpty()
+
+    /** The last thing the agent said, for a list or a notification. */
+    val lastWords: String
+        get() = (items.lastOrNull { (it is Item.Text && !it.thinking) || it is Item.Note } ?: return "").let { if (it is Item.Text) it.text else (it as Item.Note).text }
+
+    fun seen() {
+        if (meta.unread) {
+            meta = meta.copy(unread = false)
+            onChange(this)
+        }
+    }
+
+    fun markUnread() {
+        meta = meta.copy(unread = true)
+        onChange(this)
+    }
+
+    fun send(text: String, files: List<Attachment> = emptyList()) {
         // Talking instead of pressing Run is an answer too: let a waiting suggest_command return.
         for (id in waiting.toList()) runs.dismiss(id)
         for (a in items.filterIsInstance<Item.Ask>().filter { it.answer.isEmpty() }) {
             answer(a, Answer.Deny("The user replied instead: $text"), "Replied instead")
         }
-        items += Item.User(text)
-        if (meta.title.isEmpty()) meta = meta.copy(title = text.lineSequence().first().take(60))
-        deliver(text)
+        items += Item.User(text, files)
+        if (meta.title.isEmpty()) meta = meta.copy(title = text.lineSequence().first().ifBlank { files.firstOrNull()?.name.orEmpty() }.take(60))
+        deliver(if (files.isEmpty()) text else text + "\n\nAttached files:\n" + files.joinToString("\n") { "- " + it.path })
+    }
+
+    /** After the app was closed mid-turn. */
+    fun resume(note: Item.Note) {
+        val at = items.indexOf(note)
+        if (at >= 0) items[at] = note.copy(resume = false)
+        send("Continue where you left off.")
     }
 
     private fun deliver(text: String) {
         val news = unreported.joinToString("\n\n")
         unreported.clear()
+        if (!busy) since = System.currentTimeMillis()
         busy = true
+        meta = meta.copy(running = true, unread = false)
         idle?.cancel()
         val full = if (news.isEmpty()) text else if (text.isEmpty()) news else "$news\n\n$text"
         try {
@@ -205,9 +253,13 @@ class Chat(
                 val at = items.indexOfLast { it is Item.Tool && it.id == e.id }
                 if (at >= 0) items[at] = (items[at] as Item.Tool).copy(output = e.output.take(MAX_KEPT), done = true, error = e.error)
             }
-            is EngineEvent.Ask -> items += Item.Ask(
-                e.id, e.tool, e.title, e.detail.take(MAX_KEPT) + (if (e.detail.length > MAX_KEPT) "\n[${e.detail.length - MAX_KEPT} more characters are not shown]" else ""), e.canAllowSession, e.questions.map(::toQ),
-            )
+            is EngineEvent.Ask -> if (meta.mode == FULL && allowable(e.tool, e.questions.isEmpty())) engine?.answer(e.id, Answer.Allow) else {
+                val ask = Item.Ask(
+                    e.id, e.tool, e.title, e.detail.take(MAX_KEPT) + (if (e.detail.length > MAX_KEPT) "\n[${e.detail.length - MAX_KEPT} more characters are not shown]" else ""), e.canAllowSession, e.questions.map(::toQ),
+                )
+                items += ask
+                onAsk(this, ask)
+            }
             is EngineEvent.AskGone -> {
                 val at = items.indexOfLast { it is Item.Ask && it.id == e.id && it.answer.isEmpty() }
                 if (at >= 0) items[at] = (items[at] as Item.Ask).copy(answer = "Withdrawn")
@@ -219,11 +271,15 @@ class Chat(
             }
             is EngineEvent.TurnEnd -> {
                 busy = false
+                meta = meta.copy(running = false)
                 closeOpenTools()
                 val shown = (items.lastOrNull { it !is Item.User } as? Item.Note)?.text
                 if (e.error != null && e.error != shown) items += Item.Note(e.error, error = true)
                 // A command that finished mid-turn, outside suggest_command.
-                if (unreported.isNotEmpty() && autoReport()) deliver("") else sleepLater()
+                if (unreported.isNotEmpty() && autoReport()) deliver("") else {
+                    sleepLater()
+                    onTurnEnd(this, e.error)
+                }
             }
             is EngineEvent.Exited -> {
                 val unexpected = busy
@@ -233,10 +289,13 @@ class Chat(
                 feed = null
                 waiting.clear()
                 busy = false
+                meta = meta.copy(running = false)
                 closeOpenTools()
                 if (unexpected) {
                     val why = e.stderr.trim().lines().takeLast(12).joinToString("\n")
-                    items += Item.Note("${Engines[meta.engine].label} stopped (exit ${e.code})." + if (why.isEmpty()) "" else "\n$why", error = true)
+                    val said = "${Engines[meta.engine].label} stopped (exit ${e.code})."
+                    items += Item.Note(said + if (why.isEmpty()) "" else "\n$why", error = true, resume = true)
+                    onTurnEnd(this, said)
                 }
             }
         }
@@ -252,6 +311,9 @@ class Chat(
             if (t is Item.Ask && t.answer.isEmpty()) items[i] = t.copy(answer = "Not answered")
         }
     }
+
+    /** A question only the person can answer stays theirs, whatever the mode: a choice, or a go-ahead for a plan. */
+    private fun allowable(tool: String, plain: Boolean) = plain && tool != "AskUserQuestion" && tool != "ExitPlanMode"
 
     private fun toQ(q: Question) = Q(q.text, q.header, q.options.map { it.label to it.hint }, q.multi)
 
@@ -271,6 +333,7 @@ class Chat(
     fun setMode(c: Choice) {
         meta = meta.copy(mode = c.id)
         engine?.setMode(c.id)
+        if (c.id == FULL) items.filterIsInstance<Item.Ask>().filter { it.answer.isEmpty() && allowable(it.tool, it.questions.isEmpty()) }.forEach { answer(it, Answer.Allow, "Allowed") }
         changed()
     }
 
@@ -293,6 +356,7 @@ class Chat(
         e.close()
         if (busy) {
             busy = false
+            meta = meta.copy(running = false)
             closeOpenTools()
         }
     }

@@ -48,6 +48,7 @@ object CodexSpec : EngineSpec {
     override val modes = listOf(
         Choice("auto", "Auto", "Works on its own; Codex's reviewer stops risky actions"),
         Choice("ask", "Ask first", "Asks you before it edits files or runs anything that could change something"),
+        FULL_ACCESS,
     )
 
     internal fun reviewer(mode: String) = if (mode == "auto") "auto_review" else "user"

@@ -64,6 +64,7 @@ object ClaudeSpec : EngineSpec {
         Choice("default", "Ask first", "Asks before it edits files or runs commands"),
         Choice("acceptEdits", "Edit freely", "Edits files without asking; still asks before commands"),
         Choice("plan", "Plan only", "Reads and proposes; changes nothing"),
+        FULL_ACCESS,
     )
 
     override fun create(guest: Guest, opts: LaunchOptions): Engine = ClaudeEngine(guest, opts)
@@ -100,7 +101,7 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
             // Permission prompts come back to us as control_request/can_use_tool.
             // ("--permission-prompts host" alone denies them instead.)
             addAll(listOf("--permission-prompt-tool", "stdio"))
-            addAll(listOf("--permission-mode", opts.mode))
+            addAll(listOf("--permission-mode", native(opts.mode)))
             addAll(listOf("--tools", TOOLS))
             addAll(listOf("--mcp-config", mcp))
             // Otherwise every chat gets the account's connectors (mail, calendar, drive):
@@ -161,7 +162,7 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
 
     override fun interrupt() = control("interrupt")
 
-    override fun setMode(mode: String) = control("set_permission_mode") { put("mode", mode) }
+    override fun setMode(mode: String) = control("set_permission_mode") { put("mode", native(mode)) }
 
     override fun answer(id: String, answer: Answer) {
         val ask = parser.pending.remove(id) ?: return

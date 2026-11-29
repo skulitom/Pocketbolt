@@ -77,6 +77,7 @@ class DebugUi : BroadcastReceiver() {
 /** Only here to learn which activity is on screen before anything else runs. */
 class DebugInit : ContentProvider() {
     override fun onCreate(): Boolean {
+        Demo.startIfAsked(context!!.applicationContext as App)
         (context!!.applicationContext as Application).registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(a: Activity) {
                 DebugUi.top = a

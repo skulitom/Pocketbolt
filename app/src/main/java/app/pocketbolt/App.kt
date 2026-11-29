@@ -1,7 +1,11 @@
 package app.pocketbolt
 
 import android.app.Application
+import android.app.NotificationManager
 import android.content.Context
+import android.net.Uri
+import android.os.PowerManager
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +20,7 @@ import app.pocketbolt.chat.ChatFile
 import app.pocketbolt.chat.ChatMeta
 import app.pocketbolt.chat.Item
 import app.pocketbolt.engine.Engines
+import app.pocketbolt.engine.FULL
 import app.pocketbolt.engine.s
 import app.pocketbolt.guest.Guest
 import app.pocketbolt.guest.Rootfs
@@ -128,19 +133,97 @@ class AppState(val app: Application) : BridgeHost {
         scope.launch {
             // Keep the process alive, and the CPU on, exactly while something is working.
             while (true) {
-                KeepAlive.set(
-                    app,
-                    when {
-                        runs.running || setupStep.isNotEmpty() -> KeepAlive.Work.COMMAND
-                        chats.any { it.busy && !it.waitsForPerson } -> KeepAlive.Work.AGENT
-                        chats.any { it.busy } || agents.any { it.login.running } -> KeepAlive.Work.WAITING
-                        else -> KeepAlive.Work.NONE
-                    },
-                )
+                val w = when {
+                    runs.running || setupStep.isNotEmpty() -> KeepAlive.Work.COMMAND
+                    chats.any { it.busy && !it.waitsForPerson } -> KeepAlive.Work.AGENT
+                    chats.any { it.busy } || agents.any { it.login.running } -> KeepAlive.Work.WAITING
+                    else -> KeepAlive.Work.NONE
+                }
+                KeepAlive.set(app, w, whatIsHappening(w))
                 delay(1500)
             }
         }
     }
+
+    /** For the notification that shows while something runs. */
+    private fun whatIsHappening(w: KeepAlive.Work): KeepAlive.Now {
+        val busy = chats.filter { it.busy }
+        val c = busy.singleOrNull()
+        return when {
+            c != null -> {
+                val name = agent(c.meta.engine).spec.label
+                KeepAlive.Now(
+                    if (c.waitsForPerson) "$name is waiting for you" else "$name is working",
+                    c.step.ifEmpty { c.meta.title }, c.meta.id, c.since,
+                )
+            }
+            busy.size > 1 -> KeepAlive.Now("${busy.size} agents are " + if (busy.all { it.waitsForPerson }) "waiting for you" else "working", busy.joinToString(", ") { it.meta.title })
+            setupStep.isNotEmpty() -> KeepAlive.Now("Setting up Linux", setupStep)
+            w == KeepAlive.Work.WAITING -> KeepAlive.Now("Waiting for you to sign in")
+            else -> KeepAlive.Now("A command is running", runs.all.value.values.lastOrNull { !it.over && it.started > 0 }?.command?.lineSequence()?.first().orEmpty())
+        }
+    }
+
+    /** The person is looking at this chat. */
+    fun looksAt(c: Chat) = phone.onScreen && current === c
+
+    private fun turnEnded(c: Chat, error: String?) {
+        if (looksAt(c)) return
+        c.markUnread()
+        if (!phone.onScreen && notifyDone) Notify.finished(app, c, agent(c.meta.engine).spec.label, error)
+    }
+
+    /** Files picked or shared, on their way into a message. */
+    fun attach(c: Chat, uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        scope.launch {
+            val got = withContext(Dispatchers.IO) { uris.map { Inbox.take(app, guest, it, c.meta.id) } }
+            c.attachments += got.filterNotNull().filter { a -> c.attachments.none { it.path == a.path } }
+            val bad = got.count { it == null }
+            if (bad > 0) Toast.makeText(app, if (bad == 1) "One file could not be read." else "$bad files could not be read.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Something another app shared starts a chat of its own, and waits there to be sent. */
+    fun receive(s: Inbox.Shared) {
+        val c = newChat()
+        if (s.text.isNotBlank()) c.draft = listOf(c.draft, s.text).filter { it.isNotBlank() }.joinToString("\n")
+        attach(c, s.files)
+    }
+
+    /** Opens a chat, as from its notification. */
+    fun openChat(id: String) {
+        chats.firstOrNull { it.meta.id == id }?.let { current = it }
+    }
+
+    /** Called when the app comes to the screen, and when another chat is chosen. */
+    fun seen() {
+        current?.let { it.seen(); Notify.clear(app, it.meta.id) }
+    }
+
+    var notifyDone by mutableStateOf(prefs.getBoolean("notifyDone", true))
+        private set
+
+    fun putNotifyDone(v: Boolean) {
+        notifyDone = v
+        prefs.edit().putBoolean("notifyDone", v).apply()
+    }
+
+    /** Android leaves the app alone when it works with the screen off. */
+    var background by mutableStateOf(false)
+        private set
+    var canNotify by mutableStateOf(false)
+        private set
+
+    fun refreshAccess() {
+        background = app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName)
+        canNotify = app.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    }
+
+    /** Full access has been explained and accepted, per agent. */
+    fun fullAccepted(engine: String) = prefs.getBoolean("full.$engine", false)
+
+    fun acceptFull(engine: String) = prefs.edit().putBoolean("full.$engine", true).apply()
 
     /** Re-reads what is installed and signed in. */
     fun refresh() {
@@ -178,12 +261,14 @@ class AppState(val app: Application) : BridgeHost {
 
     private fun make(f: ChatFile) = Chat(
         f.meta, f.items, f.blockRuns, guest, runs, scope,
-        briefing = { Briefing.text(guest) },
+        briefing = { Briefing.text(guest, f.meta.id.let { id -> chats.firstOrNull { it.meta.id == id }?.meta?.mode } == FULL) },
         autoReport = { autoReport },
         onChange = ::saveSoon,
         connectors = { connectors },
         onNeedsSignIn = { c -> agent(c.meta.engine).markSignedIn(false) },
         onLearn = { c, e -> agent(c.meta.engine).learn(e) },
+        onAsk = { c, a -> if (!phone.onScreen) Notify.ask(app, c, a) else if (!looksAt(c)) c.markUnread() },
+        onTurnEnd = ::turnEnded,
     )
 
     private fun loadChats() {
@@ -204,7 +289,9 @@ class AppState(val app: Application) : BridgeHost {
             }
             // Auto became the default after these were made: move them over, once.
             val meta = if (prefs.getBoolean("autoByDefault", false)) f.meta else f.meta.copy(mode = Engines[f.meta.engine].modes.first().id)
-            chats += make(f.copy(meta = meta, items = items))
+            val cut = if (!meta.running) items
+            else items + Item.Note("Pocketbolt was closed while ${Engines[meta.engine].label} was working.", resume = true)
+            chats += make(f.copy(meta = meta.copy(running = false), items = cut))
         }
         prefs.edit().putBoolean("autoByDefault", true).apply()
         current = chats.firstOrNull()
@@ -238,12 +325,33 @@ class AppState(val app: Application) : BridgeHost {
         .putString("mode2.${c.meta.engine}", c.meta.mode)
         .apply()
 
+    /** Just deleted: its file stays until the person can no longer change their mind. */
+    var deleted by mutableStateOf<Chat?>(null)
+        private set
+    private var forget: Job? = null
+
     fun deleteChat(c: Chat) {
+        reallyDelete()
         c.sleep()
         chats -= c
+        if (current === c) current = chats.firstOrNull()
+        deleted = c
+        forget = scope.launch { delay(6000); reallyDelete() }
+    }
+
+    fun undoDelete() {
+        forget?.cancel()
+        deleted?.let { chats.add(it); chats.sortByDescending { x -> x.meta.updated }; current = it }
+        deleted = null
+    }
+
+    private fun reallyDelete() {
+        forget?.cancel()
+        val c = deleted ?: return
+        deleted = null
         saves.remove(c.meta.id)?.cancel()
         File(chatsDir, "${c.meta.id}.json").delete()
-        if (current === c) current = chats.firstOrNull()
+        scope.launch(Dispatchers.IO) { Inbox.forget(guest, c.meta.id) }
     }
 
     private val saves = HashMap<String, Job>()
@@ -292,7 +400,7 @@ class AppState(val app: Application) : BridgeHost {
             val cwd = args.s("cwd") ?: if (target == Target.LINUX) c.meta.cwd else "/sdcard"
             val r = runs.propose(command, target, cwd, args.s("why").orEmpty(), session, byAgent = true)
             c.offer(r)
-            Notify.waiting(app, "A command is waiting for you", r.why.ifBlank { r.command })
+            if (!phone.onScreen) Notify.run(app, c, r) else if (!looksAt(c)) c.markUnread()
             c to r
         } ?: return "That chat no longer exists." to true
 

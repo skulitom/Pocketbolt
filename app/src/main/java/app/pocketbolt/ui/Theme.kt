@@ -36,6 +36,9 @@ private val dark = darkColorScheme(
     outlineVariant = Color(0xFF2A3833),
     error = Color(0xFFFF8F7E),
     onError = Color(0xFF3B0A03),
+    inverseSurface = Color(0xFF2C3B35),
+    inverseOnSurface = Color(0xFFE3EAE6),
+    inversePrimary = Color(0xFF5FD0A5),
     errorContainer = Color(0xFF45201A),
     onErrorContainer = Color(0xFFFFD9D2),
 )
@@ -63,6 +66,9 @@ private val light = lightColorScheme(
     outline = Color(0xFF8A9A92),
     outlineVariant = Color(0xFFCBD6D0),
     error = Color(0xFFB3261E),
+    inverseSurface = Color(0xFF24312C),
+    inverseOnSurface = Color(0xFFEBF0ED),
+    inversePrimary = Color(0xFF8FE3C3),
     errorContainer = Color(0xFFFBDDD9),
     onErrorContainer = Color(0xFF410E0B),
 )
@@ -77,6 +83,7 @@ fun PocketboltTheme(content: @Composable () -> Unit) {
             bodyLarge = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp),
             bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
             bodySmall = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+            titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
             titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
             titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold),
         ),

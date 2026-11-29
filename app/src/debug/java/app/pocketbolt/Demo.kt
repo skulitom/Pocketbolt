@@ -1,0 +1,142 @@
+package app.pocketbolt
+
+import app.pocketbolt.engine.Answer
+import app.pocketbolt.engine.Choice
+import app.pocketbolt.engine.Engine
+import app.pocketbolt.engine.EngineEvent
+import app.pocketbolt.engine.EngineSpec
+import app.pocketbolt.engine.Engines
+import app.pocketbolt.engine.FULL
+import app.pocketbolt.engine.LaunchOptions
+import app.pocketbolt.engine.ModelInfo
+import app.pocketbolt.engine.Question
+import app.pocketbolt.engine.SlashCommand
+import app.pocketbolt.guest.Guest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+
+/** Debug builds with a file called "demo" in their private folder: agents that act out a script. Words in the message choose the scene. */
+object Demo {
+    lateinit var app: App
+
+    fun startIfAsked(a: App) {
+        app = a
+        if (File(a.filesDir, "demo").exists()) Engines.all = Engines.all.map(::DemoSpec)
+    }
+}
+
+class DemoSpec(private val real: EngineSpec) : EngineSpec by real {
+    override fun signedIn(guest: Guest) = true
+    override fun installed(guest: Guest) = true
+    override fun create(guest: Guest, opts: LaunchOptions): Engine = DemoEngine(opts)
+}
+
+class DemoEngine(private val opts: LaunchOptions) : Engine {
+    override val events = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 1024)
+    private val scope = CoroutineScope(Dispatchers.Default)
+    private val asks = ConcurrentHashMap<String, CompletableDeferred<Answer>>()
+    private var turn: Job? = null
+    private var n = 0
+
+    private suspend fun e(x: EngineEvent) = events.emit(x)
+
+    override fun start() {
+        scope.launch {
+            e(EngineEvent.Up)
+            val efforts = listOf("low", "medium", "high", "xhigh", "max")
+            e(
+                EngineEvent.Models(
+                    listOf(
+                        ModelInfo("", "Default", "Opus 5.5", efforts), ModelInfo("opus", "Opus 5.5", "For complex work and everyday tasks", efforts),
+                        ModelInfo("fable", "Fable 5.2", "For your toughest challenges", efforts), ModelInfo("sonnet", "Sonnet 5.5", "Most efficient for simpler tasks", efforts),
+                        ModelInfo("haiku", "Haiku 5.5", "Fastest for quick answers"),
+                    ),
+                ),
+            )
+            e(EngineEvent.Commands(listOf(SlashCommand("compact", "Free up context by summarising the conversation", "[instructions]"), SlashCommand("context", "Show what is in the context"), SlashCommand("code-review", "Review the current changes"), SlashCommand("init", "Write a CLAUDE.md"))))
+            e(EngineEvent.Ready("demo-${opts.session}", "demo"))
+        }
+    }
+
+    override fun send(text: String) {
+        turn = scope.launch {
+            val t = text.lowercase()
+            val k = "${System.nanoTime()}"
+            try {
+                if ("fail" in t) { delay(500); e(EngineEvent.TurnEnd("You have reached your usage limit. It resets at 01:47.", 0.5)); return@launch }
+                if ("crash" in t) { delay(800); e(EngineEvent.Exited(137, "Killed")); return@launch }
+                think(k, "The person wants to know what takes up the space. I will look at shared storage first, then at the biggest folders.")
+                if ("perm" in t) {
+                    val ok = ask("Bash", "Delete the old screenshots", "cd /sdcard/Pictures/Screenshots && find . -name '*.png' -mtime +365 -print0 | xargs -0 mv -t /sdcard/PocketboltTrash/")
+                    say(k, if (ok is Answer.Allow) "Done: 212 screenshots are in **PocketboltTrash**." else "All right, I left them alone.")
+                } else if ("question" in t) {
+                    val a = ask("AskUserQuestion", "Question", "", listOf(Question("How should I sort them?", "Sort", listOf(Choice("By type", "By type", "Documents, pictures, video, archives"), Choice("By month", "By month", "2026-11, 2026-10, and so on")), false)))
+                    say(k, "Sorted ${(a as? Answer.Choices)?.byQuestion?.values?.firstOrNull() ?: "nothing"}.")
+                } else {
+                    for (i in 0 until if ("slow" in t) 12 else 3) tool(listOf("Check free space", "List the biggest folders", "Count files by type")[i % 3], "df -h /sdcard", "Filesystem  Size  Used Avail Use%\n/data/media 223G  198G   25G  89%\n", if ("slow" in t) 2500 else 600, "error" in t && i == 1)
+                    if ("suggest" in t) {
+                        e(EngineEvent.ToolStart("s$k", "mcp__pocketbolt__suggest_command", "Suggest a command", ""))
+                        val long = "long" in t
+                        val (r, _) = Demo.app.state.tool(opts.session, "suggest_command", buildJsonObject {
+                            put("command", if ("short" in t) "df -h /sdcard" else if (long) "for i in $(seq 1 60); do echo \"line \$i of the output of a command that says a lot\"; done" else "du -sh /sdcard/* 2>/dev/null | sort -rh | head -8")
+                            put("why", if (long) "Prints sixty lines." else "Shows the eight biggest folders. Read-only.")
+                            put("target", "android")
+                        })
+                        say(k, "The command is done. ${r.lineSequence().first().substringBefore('.')}: the biggest folder is `DCIM`.")
+                    } else say(k, if ("long" in t) LONG else ANSWER)
+                }
+                e(EngineEvent.TurnEnd(null, 3.0))
+            } catch (x: Exception) {
+                e(EngineEvent.TurnEnd(null, 1.0))
+            }
+        }
+    }
+
+    private suspend fun think(k: String, s: String) {
+        for (w in s.split(' ')) { e(EngineEvent.TextDelta("t$k", "$w ", true)); delay(25) }
+        e(EngineEvent.TextDone("t$k", s, true))
+    }
+
+    private suspend fun say(k: String, s: String) {
+        for (w in s.split(' ')) { e(EngineEvent.TextDelta("a$k", "$w ", false)); delay(14) }
+        e(EngineEvent.TextDone("a$k", s, false))
+    }
+
+    private suspend fun tool(title: String, cmd: String, out: String, ms: Long, bad: Boolean) {
+        val id = "tool${System.nanoTime()}"
+        e(EngineEvent.ToolStart(id, "Bash", title, cmd))
+        delay(ms)
+        e(EngineEvent.ToolEnd(id, out, bad))
+    }
+
+    private suspend fun ask(tool: String, title: String, detail: String, q: List<Question> = emptyList()): Answer {
+        val id = "ask${n++}-${System.nanoTime()}"
+        val d = CompletableDeferred<Answer>()
+        asks[id] = d
+        e(EngineEvent.Ask(id, tool, title, detail, true, q))
+        return d.await()
+    }
+
+    override fun interrupt() {
+        turn?.cancel()
+        scope.launch { e(EngineEvent.TurnEnd(null, 0.0)) }
+    }
+
+    override fun setMode(mode: String) = Unit
+    override fun answer(id: String, answer: Answer) { asks.remove(id)?.complete(answer) }
+    override fun close() { turn?.cancel() }
+
+    private companion object {
+        const val ANSWER = "Your phone has **25 GB free** of 223 GB. Most of the rest is in three places:\n\n| Folder | Size | Files |\n| --- | --- | --- |\n| DCIM | 64 GB | 8,412 |\n| Download | 51 GB | 1,203 |\n| Movies | 22 GB | 96 |\n\nThe quickest win is `Download`: it holds **18 GB of audiobooks** you have twice.\n\n1. Remove the duplicates (about 18 GB)\n2. Move the rest to an SD card\n\nSay *go* and I will list the duplicates first."
+        const val LONG = "# What I found\n\nHere is a longer answer, with a bit of everything.\n\n## Photos\n\n- 8,412 photos and videos in `DCIM`\n  - 2,130 of them are screenshots\n  - 214 are near-duplicates\n- The oldest is from *2019*\n\n> Nothing was changed. Everything below is a proposal.\n\n## A script\n\n```bash\nfind /sdcard/DCIM -name '*.jpg' -size +8M -printf '%s %p\\n' | sort -rn | head -20\n```\n\n```python\nfrom pathlib import Path\nfor p in Path('/sdcard/DCIM').rglob('*.mp4'):\n    print(p, p.stat().st_size)\n```\n\n---\n\nAnd a [link](https://example.com) to finish."
+    }
+}

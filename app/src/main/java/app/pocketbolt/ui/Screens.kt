@@ -8,24 +8,32 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -44,7 +52,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.pocketbolt.Agent
 import app.pocketbolt.AppState
@@ -57,7 +67,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SetupScreen(state: AppState, storage: Boolean, onDone: () -> Unit) {
     val ctx = LocalContext.current
-    val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val notify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { state.refreshAccess() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -94,10 +104,24 @@ fun SetupScreen(state: AppState, storage: Boolean, onDone: () -> Unit) {
             SmallButton("Allow updates", filled = true) { ctx.startActivity(unknownApps(ctx.packageName)) }
         }
 
+        Step(5, "Work in the background", state.background && state.canNotify, "Lets agents finish while you use other apps or the screen is off, and tell you when they are done or need you.") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!state.background) SmallButton("Allow background work", filled = true) { ctx.startActivity(unrestricted(ctx.packageName)) }
+                if (!state.canNotify) SmallButton("Allow notifications", filled = state.background) {
+                    if (Build.VERSION.SDK_INT >= 33) notify.launch(Manifest.permission.POST_NOTIFICATIONS) else ctx.startActivity(notifications(ctx.packageName))
+                }
+            }
+        }
+
         if (state.anyReady) SmallButton("Start", filled = true, onClick = onDone)
         else if (state.linuxReady) TextButton(onDone) { Text("Use the command line for now") }
     }
 }
+
+private fun unrestricted(pkg: String) =
+    @Suppress("BatteryLife") Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$pkg"))
+
+private fun notifications(pkg: String) = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, pkg)
 
 private fun unknownApps(pkg: String) = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$pkg"))
 
@@ -180,13 +204,19 @@ fun CommandsScreen(state: AppState, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val shown = all.values.filter { it.state != RunState.DISMISSED }.sortedByDescending { it.created }.take(60)
     Column(modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(), reverseLayout = true,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) { items(shown, key = { it.id }) { RunCard(it.id) } }
-        Column(Modifier.fillMaxWidth().background(c.surfaceContainerLow).padding(12.dp)) {
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 8.dp)) {
+        if (shown.isEmpty()) {
+            Column(Modifier.weight(1f).fillMaxWidth().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                Text("Commands you run here, and the ones agents suggest, stay here with their output.", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
+        } else {
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth(), reverseLayout = true,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { items(shown, key = { it.id }) { RunCard(it.id) } }
+        }
+        val box = RoundedCornerShape(24.dp)
+        Column(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 8.dp).fillMaxWidth().clip(box).background(c.surfaceContainerHigh).border(1.dp, c.outlineVariant, box)) {
+            Box(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 4.dp)) {
                 if (text.isEmpty()) Text("Type a command", style = Mono, color = c.onSurfaceVariant)
                 BasicTextField(
                     text, { text = it }, Modifier.fillMaxWidth().heightIn(max = 140.dp),
@@ -194,15 +224,18 @@ fun CommandsScreen(state: AppState, modifier: Modifier = Modifier) {
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false),
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(start = 14.dp, end = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(target == Target.LINUX, { target = Target.LINUX }, { Text("Ubuntu") })
                 FilterChip(target == Target.ANDROID, { target = Target.ANDROID }, { Text("Android") })
                 Box(Modifier.weight(1f))
-                SmallButton("Run", filled = true, enabled = text.isNotBlank() && (target == Target.ANDROID || state.linuxReady)) {
-                    val cwd = if (state.guest.hasStorageAccess()) "/sdcard" else "/root"
-                    state.runs.start(state.runs.propose(text, target, cwd).id)
-                    text = ""
-                }
+                FilledIconButton(
+                    {
+                        val cwd = if (state.guest.hasStorageAccess()) "/sdcard" else "/root"
+                        state.runs.start(state.runs.propose(text, target, cwd).id)
+                        text = ""
+                    },
+                    Modifier.size(44.dp), enabled = text.isNotBlank() && (target == Target.ANDROID || state.linuxReady),
+                ) { Icon(Icons.play, "Run", Modifier.size(20.dp)) }
             }
         }
     }
@@ -211,96 +244,111 @@ fun CommandsScreen(state: AppState, modifier: Modifier = Modifier) {
 @Composable
 fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    var signingOut by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val all by state.runs.all.collectAsState()
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { state.refreshAccess() }
+    fun open(i: Intent) = ctx.startActivity(i)
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Setting("Send results to the agent", "When a command you ran from a chat ends, tell the agent straight away.") {
-            Switch(state.autoReport, state::putAutoReport)
-        }
-        Setting("All files access", if (storage) "On: agents can read and change this phone's shared storage." else "Off: agents only see this app's own files.") {
-            SmallButton("Change") {
-                ctx.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+        Section("Agents") {
+            for (a in state.agents) {
+                AgentSetting(a, onSetup)
+                a.installRun?.let { all[it] }?.let { Box(Modifier.padding(12.dp)) { RunCard(it.id, showCommand = false) } }
             }
         }
-        Setting("Account connectors", "Let agents use the connectors of your account, such as Gmail, Drive and Calendar. They cost a lot of context, and put your mail within reach of an agent that reads files on this phone.") {
-            Switch(state.connectors, state::putConnectors)
-        }
-        for (a in state.agents) {
-            Setting(a.spec.label, agentNote(a) + if (a.installed) ". Updates only when you press Update." else ".") {
-                when {
-                    !a.ready -> SmallButton("Set up", onClick = onSetup)
-                    signingOut == a.spec.id -> SmallButton("Really sign out") { signingOut = ""; a.signOut() }
-                    else -> {
-                        TextButton({ signingOut = a.spec.id }) { Text("Sign out") }
-                        SmallButton("Update") { a.install() }
-                    }
-                }
+        Section("This phone") {
+            Setting("All files access", if (storage) "On: agents can read and change shared storage" else "Off: agents only see this app's own files", good = storage) {
+                SmallButton(if (storage) "Change" else "Allow") { open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}"))) }
             }
-            val all by state.runs.all.collectAsState()
-            a.installRun?.let { all[it] }?.let { RunCard(it.id, showCommand = false) }
+            Setting("Background work", if (state.background) "On: agents keep going when you leave the app" else "Off: Android may stop them when you leave the app", good = state.background) {
+                if (state.background) SmallButton("App info") { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) }
+                else SmallButton("Allow", filled = true) { open(unrestricted(ctx.packageName)) }
+            }
+            Setting("Notifications", if (state.canNotify) "On" else "Off: you will not hear when an agent is done or needs you", good = state.canNotify) {
+                if (state.canNotify) SmallButton("Change") { open(notifications(ctx.packageName)) }
+                else SmallButton("Allow", filled = true) { if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else open(notifications(ctx.packageName)) }
+            }
+        }
+        Section("Chats") {
+            Toggle("Tell me when an agent is done", "With a notification, when you are in another app", state.notifyDone, state::putNotifyDone)
+            Toggle("Send results to the agent", "When a command you ran from a chat ends", state.autoReport, state::putAutoReport)
+            Toggle("Account connectors", "Such as Gmail, Drive and Calendar. They cost a lot of context, and put your mail within reach of an agent that reads files here", state.connectors, state::putConnectors)
         }
         val up = state.updater
-        val scope = rememberCoroutineScope()
-        Setting("Pocketbolt ${BuildConfig.VERSION_NAME}", up.status.ifEmpty { "New versions come from github.com/${BuildConfig.REPO}." }) {
-            if (up.ready != null && up.allowed) SmallButton("Update now", filled = true) { scope.launch { up.updateNow() } }
-            else if (!up.allowed) SmallButton("Allow") { ctx.startActivity(unknownApps(ctx.packageName)) }
-            else SmallButton("Check") { scope.launch { up.check() } }
-        }
-        Setting("Automatic updates", "Looks for a new version a few times a day, also on mobile data, and installs it when nothing is running.") {
-            Switch(up.auto, up::putAuto)
-        }
-        Setting("Background limits", "Android may stop long jobs. Setting Pocketbolt's battery use to \"No restrictions\" helps.") {
-            SmallButton("App info") {
-                ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
+        Section("Pocketbolt ${BuildConfig.VERSION_NAME}") {
+            Setting("Updates", up.status.ifEmpty { "From github.com/${BuildConfig.REPO}" }) {
+                if (up.ready != null && up.allowed) SmallButton("Update now", filled = true) { scope.launch { up.updateNow() } }
+                else if (!up.allowed) SmallButton("Allow") { open(unknownApps(ctx.packageName)) }
+                else SmallButton("Check") { scope.launch { up.check() } }
             }
+            Toggle("Update by itself", "A few times a day, also on mobile data, when nothing is running", up.auto, up::putAuto)
+            Setting("Command history", "The logs of finished commands") { SmallButton("Clear") { state.runs.clearHistory() } }
         }
-        Setting("Command history", "Deletes the logs of finished commands.") { SmallButton("Clear") { state.runs.clearHistory() } }
-        Row {
-            TextButton(onSetup) { Text("Show setup") }
-            TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}/blob/main/THIRD-PARTY.md"))) }) { Text("Licences") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            TextButton(onSetup) { Text("Setup") }
+            TextButton({ open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}"))) }) { Text("Source") }
+            TextButton({ open(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${BuildConfig.REPO}/blob/main/THIRD-PARTY.md"))) }) { Text("Licences") }
         }
     }
 }
 
 @Composable
-private fun Setting(title: String, text: String, control: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun Section(title: String, content: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Column {
+        Text(title, Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall, color = c.primary)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surfaceContainerLow)) { content() }
+    }
+}
+
+@Composable
+private fun Setting(title: String, text: String, good: Boolean = true, control: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(text, style = MaterialTheme.typography.bodySmall, color = if (good) c.onSurfaceVariant else c.secondary)
         }
         control()
     }
 }
 
+/** The whole row is the switch. */
 @Composable
-fun ChatsDrawer(state: AppState, onPick: () -> Unit, onNew: (Agent) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    var deleting by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val ready = state.agents.filter { it.ready }
-        Text("New chat", style = MaterialTheme.typography.titleSmall)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (a in ready.ifEmpty { state.agents.take(1) }) SmallButton(a.spec.label, filled = a.spec.id == state.engineId) { onNew(a) }
+private fun Toggle(title: String, text: String, on: Boolean, set: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = set).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            items(state.chats, key = { it.meta.id }) { chat ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
-                        .background(if (state.current === chat) c.surfaceContainerHigh else c.surfaceContainerLow)
-                        .clickable { state.current = chat; onPick() }.padding(start = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                        Text(chat.meta.title.ifEmpty { "New chat" }, maxLines = 1, style = MaterialTheme.typography.bodyMedium)
-                        Text(state.agent(chat.meta.engine).spec.label, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                    }
-                    if (deleting == chat.meta.id) TextButton({ deleting = null; state.deleteChat(chat) }) { Text("Delete?", color = c.error) }
-                    else TextButton({ deleting = chat.meta.id }) { Text("×", color = c.onSurfaceVariant) }
-                }
+        Switch(on, null)
+    }
+}
+
+@Composable
+private fun AgentSetting(a: Agent, onSetup: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    var leaving by remember { mutableStateOf(false) }
+    Setting(a.spec.label, agentNote(a), good = a.ready || a.signedIn == null) {
+        if (!a.ready) SmallButton("Set up", filled = true, onClick = onSetup)
+        else {
+            SmallButton("Update") { a.install() }
+            Box {
+                IconBtn(Icons.more, "More for ${a.spec.label}", MaterialTheme.colorScheme.onSurfaceVariant, 20) { menu = true }
+                DropdownMenu(menu, { menu = false }) { DropdownMenuItem({ Text("Sign out") }, { menu = false; leaving = true }) }
             }
         }
     }
+    if (leaving) AlertDialog(
+        { leaving = false },
+        title = { Text("Sign out of ${a.spec.label}?") },
+        text = { Text("Your chats stay. You need to sign in again to continue them.") },
+        confirmButton = { TextButton({ leaving = false; a.signOut() }) { Text("Sign out") } },
+        dismissButton = { TextButton({ leaving = false }) { Text("Cancel") } },
+    )
 }

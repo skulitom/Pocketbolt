@@ -50,6 +50,18 @@ interface EngineSpec {
 
 data class Choice(val id: String, val label: String, val hint: String = "")
 
+/**
+ * The person's own choice, confirmed once per agent: every permission question is answered
+ * "allow" by Pocketbolt ([app.pocketbolt.chat.Chat] does it), so that an agent can work while
+ * nobody is looking. It is not a CLI's skip-all-checks flag: the CLI runs in its asking mode.
+ */
+const val FULL = "full"
+
+internal val FULL_ACCESS = Choice(FULL, "Full access", "Never asks, so it can work while you are away. No reviewer, and no undo")
+
+/** What a CLI that calls its asking mode [asking] is told for a Pocketbolt mode. */
+internal fun native(mode: String, asking: String = "default") = if (mode == FULL) asking else mode
+
 /** A slash command the agent itself understands: sent to it as the message text. */
 @Serializable
 data class SlashCommand(val name: String, val description: String = "", val hint: String = "")
@@ -147,8 +159,9 @@ fun capture(cmd: Cmd): Pair<Int, String> {
 }
 
 object Engines {
-    /** See docs/ADDING-AN-AGENT.md. */
-    val all: List<EngineSpec> = listOf(ClaudeSpec, CodexSpec, AntigravitySpec)
+    /** See docs/ADDING-AN-AGENT.md. Debug builds can swap in a demo (src/debug). */
+    var all: List<EngineSpec> = listOf(ClaudeSpec, CodexSpec, AntigravitySpec)
+        internal set
 
     operator fun get(id: String): EngineSpec = all.firstOrNull { it.id == id } ?: all.first()
 }

@@ -316,3 +316,59 @@ class ReleaseTest {
         assertFalse(newer("0.1.9", "0.2.0"))
     }
 }
+
+class UxTest {
+    private fun tool(t: String, done: Boolean = true) = app.pocketbolt.chat.Item.Tool(t, "Bash", t, done = done)
+    private fun think() = app.pocketbolt.chat.Item.Text("k", "hm", thinking = true)
+    private fun say() = app.pocketbolt.chat.Item.Text("a", "hello")
+
+    @Test fun stepsBetweenWordsAreOnePart() {
+        val p = app.pocketbolt.ui.parts(listOf(app.pocketbolt.chat.Item.User("q"), think(), tool("a"), tool("b"), say(), tool("c")))
+        assertEquals(listOf(0 to 0, 1 to 3, 4 to 4, 5 to 5), p.map { it.from to it.to })
+        assertEquals(listOf(false, true, false, true), p.map { it.steps })
+        assertTrue(app.pocketbolt.ui.parts(emptyList()).isEmpty())
+    }
+
+    @Test fun sharedNamesAreHarmless() {
+        fun n(s: String, t: String = "") = app.pocketbolt.Inbox.safe(s, t)
+        assertEquals("a photo (1).jpg", n("a photo (1).jpg"))
+        assertEquals("passwd", n("../../etc/passwd"))
+        assertEquals("x.txt", n("C:\\temp\\x.txt"))
+        assertEquals("bashrc", n(".bashrc"))
+        assertEquals("rf", n("-rf"))
+        assertEquals("a_b_c_.png", n("a\nb;c\u202e.png"))
+        assertEquals("file.jpg", n("", "image/jpeg"))
+        assertEquals("file.pdf", n("...", "application/pdf"))
+        assertTrue(n("x".repeat(500) + ".png").let { it.length <= 120 && it.endsWith(".png") })
+    }
+
+    @Test fun notificationsReadLikeSpeech() {
+        assertEquals("25 GB free\nThe rest is in Download.", app.pocketbolt.Notify.plain("# **25 GB** free\n\n| a | b |\n| - | - |\n\nThe rest is in `Download`.\n---"))
+        assertEquals("a link", app.pocketbolt.Notify.plain("a [link](https://example.com)"))
+    }
+
+    @Test fun onlyWhatFitsMayBeApprovedUnread() {
+        assertTrue(app.pocketbolt.Notify.fits("ls -la"))
+        assertFalse(app.pocketbolt.Notify.fits("x".repeat(33)))
+        assertFalse("a second line would not be seen", app.pocketbolt.Notify.fits("ls\nrm -rf x"))
+        assertFalse(app.pocketbolt.Notify.fits(""))
+    }
+
+    @Test fun eras() {
+        val now = java.util.GregorianCalendar(2026, 10, 29, 0, 30).timeInMillis
+        fun ago(h: Int) = app.pocketbolt.ui.era(now - h * 3600_000L, now)
+        assertEquals("Today", ago(0))
+        assertEquals("a quarter of an hour before midnight was yesterday", "Yesterday", app.pocketbolt.ui.era(now - 45 * 60_000L, now))
+        assertEquals("This week", ago(24 * 3))
+        assertEquals("This month", ago(24 * 20))
+        assertEquals("Older", ago(24 * 60))
+    }
+
+    @Test fun oldChatsStillOpen() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; classDiscriminator = "kind" }
+        val f = json.decodeFromString<app.pocketbolt.chat.ChatFile>("""{"meta":{"id":"i","engine":"claude","title":"t"},"items":[{"kind":"user","text":"hi"},{"kind":"note","text":"n","error":true}]}""")
+        assertEquals(app.pocketbolt.chat.Item.User("hi"), f.items[0])
+        assertFalse((f.items[1] as app.pocketbolt.chat.Item.Note).resume)
+        assertFalse(f.meta.running || f.meta.unread)
+    }
+}

@@ -7,6 +7,8 @@ import app.pocketbolt.engine.CodexMap
 import app.pocketbolt.engine.CodexSpec
 import app.pocketbolt.engine.EngineEvent
 import app.pocketbolt.engine.Engines
+import app.pocketbolt.engine.FULL
+import app.pocketbolt.engine.native
 import app.pocketbolt.engine.JsonRpc
 import app.pocketbolt.engine.SlashCommand
 import app.pocketbolt.engine.a
@@ -47,8 +49,17 @@ class HandshakeTest {
 class DefaultsTest {
     @Test fun everyAgentStartsInAuto() = Engines.all.forEach { assertEquals("auto", it.modes.first().id) }
 
-    @Test fun noModeSkipsEveryCheck() =
-        Engines.all.flatMap { it.modes }.forEach { assertFalse(it.id in listOf("bypassPermissions", "never", "dangerously-skip-permissions")) }
+    /** Full access is offered, because the person asked for it; it is never where an agent starts, and no CLI is told to skip its checks. */
+    @Test fun fullAccessIsAChoice() = Engines.all.forEach { e ->
+        assertEquals(FULL, e.modes.last().id)
+        assertFalse(e.modes.first().id == FULL)
+    }
+
+    @Test fun noCliIsToldToSkipItsChecks() = Engines.all.flatMap { it.modes }.map { native(it.id) }.forEach {
+        assertFalse(it in listOf(FULL, "bypassPermissions", "never", "dangerously-skip-permissions"))
+    }
+
+    @Test fun fullAccessDoesNotHandTheQuestionToAReviewer() = assertEquals("user", CodexSpec.reviewer(FULL))
 
     @Test fun codexAutoIsReviewed() {
         assertEquals("auto_review", CodexSpec.reviewer("auto"))

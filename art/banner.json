@@ -1,0 +1,5708 @@
+{
+ "version": 1,
+ "name": "banner",
+ "width": 176,
+ "height": 72,
+ "palette": {
+  "k": "#0b1613",
+  "h": "#fff3bf",
+  "y": "#ffd35c",
+  "o": "#f2a33a",
+  "d": "#b4621f",
+  "e": "#14201c",
+  "w": "#ffffff",
+  "r": "#ff8f6b",
+  "s": "#c4f7e0",
+  "g": "#5fd0a5",
+  "G": "#3fa983",
+  "D": "#237a60",
+  "i": "#103a2e",
+  "z": "#fff9e0",
+  "b": "#14201c",
+  "c": "#1d2e28",
+  "l": "#2b433a",
+  "t": "#e6f4ee",
+  "m": "#8fb3a5"
+ },
+ "ramps": [
+  [
+   "d",
+   "o",
+   "y",
+   "h"
+  ],
+  [
+   "i",
+   "D",
+   "G",
+   "g",
+   "s"
+  ]
+ ],
+ "frames": [
+  {
+   "name": "f00",
+   "duration": 500,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> ",
+       "color": "t"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 27,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 13,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f01",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU ",
+       "color": "t"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f02",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH",
+       "color": "t"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f03",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DC",
+       "color": "t"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f04",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f05",
+   "duration": 500,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 12,
+       "color": "D"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 11,
+       "color": "g"
+      },
+      {
+       "op": "text",
+       "x": 63,
+       "y": 45,
+       "text": "RUN",
+       "color": "b"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f06",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 12,
+       "color": "D"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 11,
+       "color": "g"
+      },
+      {
+       "op": "text",
+       "x": 63,
+       "y": 45,
+       "text": "RUN",
+       "color": "b"
+      },
+      {
+       "op": "grid",
+       "x": 84,
+       "y": 54,
+       "rows": [
+        "..kk....",
+        ".kttk...",
+        ".kttk...",
+        ".kttkkk.",
+        ".kttttmk",
+        "kkttttmk",
+        "ktttttmk",
+        "kttttmmk",
+        ".kttmmk.",
+        "..kkkk.."
+       ]
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f07",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 12,
+       "color": "D"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 11,
+       "color": "g"
+      },
+      {
+       "op": "text",
+       "x": 63,
+       "y": 45,
+       "text": "RUN",
+       "color": "b"
+      },
+      {
+       "op": "grid",
+       "x": 76,
+       "y": 50,
+       "rows": [
+        "..kk....",
+        ".kttk...",
+        ".kttk...",
+        ".kttkkk.",
+        ".kttttmk",
+        "kkttttmk",
+        "ktttttmk",
+        "kttttmmk",
+        ".kttmmk.",
+        "..kkkk.."
+       ]
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f08",
+   "duration": 260,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 42,
+       "w": 27,
+       "h": 12,
+       "color": "D"
+      },
+      {
+       "op": "rect",
+       "x": 57,
+       "y": 43,
+       "w": 27,
+       "h": 11,
+       "color": "G"
+      },
+      {
+       "op": "text",
+       "x": 63,
+       "y": 46,
+       "text": "RUN",
+       "color": "b"
+      },
+      {
+       "op": "grid",
+       "x": 72,
+       "y": 48,
+       "rows": [
+        "..kk....",
+        ".kttk...",
+        ".kttk...",
+        ".kttkkk.",
+        ".kttttmk",
+        "kkttttmk",
+        "ktttttmk",
+        "kttttmmk",
+        ".kttmmk.",
+        "..kkkk.."
+       ]
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 27,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f09",
+   "duration": 110,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "grid",
+       "x": 78,
+       "y": 52,
+       "rows": [
+        "..kk....",
+        ".kttk...",
+        ".kttk...",
+        ".kttkkk.",
+        ".kttttmk",
+        "kkttttmk",
+        "ktttttmk",
+        "kttttmmk",
+        ".kttmmk.",
+        "..kkkk.."
+       ]
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 23,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "rect",
+       "x": 15,
+       "y": 15,
+       "w": 4,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "r"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "extras",
+     "ops": [
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 18,
+       "color": "z"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f10",
+   "duration": 110,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 21,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "rect",
+       "x": 15,
+       "y": 15,
+       "w": 4,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "r"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "extras",
+     "ops": [
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 14,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 2,
+       "y": 14,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 3,
+       "y": 15,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 3,
+       "y": 13,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 3,
+       "y": 14,
+       "color": "z"
+      },
+      {
+       "op": "pixel",
+       "x": 29,
+       "y": 17,
+       "color": "z"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f11",
+   "duration": 110,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 21,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "rect",
+       "x": 15,
+       "y": 15,
+       "w": 4,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "r"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "extras",
+     "ops": [
+      {
+       "op": "pixel",
+       "x": 2,
+       "y": 10,
+       "color": "z"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 13,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 28,
+       "y": 13,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 29,
+       "y": 14,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 29,
+       "y": 12,
+       "color": "y"
+      },
+      {
+       "op": "pixel",
+       "x": 29,
+       "y": 13,
+       "color": "z"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f12",
+   "duration": 110,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 56,
+       "text": "96M   EDITED",
+       "color": "m"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 23,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "rect",
+       "x": 15,
+       "y": 15,
+       "w": 4,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "r"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "extras",
+     "ops": [
+      {
+       "op": "pixel",
+       "x": 29,
+       "y": 9,
+       "color": "z"
+      },
+      {
+       "op": "pixel",
+       "x": 5,
+       "y": 7,
+       "color": "z"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f13",
+   "duration": 200,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 56,
+       "text": "96M   EDITED",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 141,
+       "y": 56,
+       "text": "DONE",
+       "color": "g"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 12,
+       "w": 1,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 12,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 13,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f14",
+   "duration": 1600,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 56,
+       "text": "96M   EDITED",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 141,
+       "y": 56,
+       "text": "DONE",
+       "color": "g"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 14,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 14,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 20,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 20,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 12,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 22,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 16,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 17,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f15",
+   "duration": 120,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 56,
+       "text": "96M   EDITED",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 141,
+       "y": 56,
+       "text": "DONE",
+       "color": "g"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 13,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 13,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  },
+  {
+   "name": "f16",
+   "duration": 1200,
+   "layers": [
+    {
+     "name": "scene",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 0,
+       "y": 0,
+       "w": 176,
+       "h": 72,
+       "color": "b"
+      },
+      {
+       "op": "pixel",
+       "x": 6,
+       "y": 8,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 47,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 30,
+       "y": 66,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 8,
+       "y": 67,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 170,
+       "y": 5,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 172,
+       "y": 40,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 4,
+       "y": 44,
+       "color": "l"
+      },
+      {
+       "op": "pixel",
+       "x": 44,
+       "y": 60,
+       "color": "l"
+      },
+      {
+       "op": "text",
+       "x": 53,
+       "y": 7,
+       "text": "POCKETBOLT",
+       "color": "D",
+       "scale": 2
+      },
+      {
+       "op": "text",
+       "x": 52,
+       "y": 6,
+       "text": "POCKETBOLT",
+       "color": "y",
+       "scale": 2
+      },
+      {
+       "op": "rect",
+       "x": 52,
+       "y": 23,
+       "w": 116,
+       "h": 44,
+       "color": "l"
+      },
+      {
+       "op": "rect",
+       "x": 53,
+       "y": 24,
+       "w": 114,
+       "h": 42,
+       "color": "c"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 28,
+       "text": "> DU -SH DCIM/*",
+       "color": "t"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 38,
+       "text": "3.4G  CAMERA",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 47,
+       "text": "812M  SCREENSHOTS",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 57,
+       "y": 56,
+       "text": "96M   EDITED",
+       "color": "m"
+      },
+      {
+       "op": "text",
+       "x": 141,
+       "y": 56,
+       "text": "DONE",
+       "color": "g"
+      }
+     ]
+    },
+    {
+     "name": "inside",
+     "ops": [
+      {
+       "op": "rect",
+       "x": 5,
+       "y": 23,
+       "w": 22,
+       "h": 4,
+       "color": "i"
+      }
+     ],
+     "x": 10,
+     "y": 20
+    },
+    {
+     "name": "bolt",
+     "x": 10,
+     "y": 26,
+     "ops": [
+      {
+       "op": "polygon",
+       "points": [
+        [
+         15,
+         2
+        ],
+        [
+         24,
+         2
+        ],
+        [
+         20,
+         10
+        ],
+        [
+         26,
+         10
+        ],
+        [
+         15,
+         26
+        ],
+        [
+         5,
+         25
+        ]
+       ],
+       "color": "y"
+      },
+      {
+       "op": "line",
+       "x": 15,
+       "y": 3,
+       "x2": 9,
+       "y2": 16,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 16,
+       "y": 3,
+       "x2": 12,
+       "y2": 11,
+       "color": "h"
+      },
+      {
+       "op": "line",
+       "x": 23,
+       "y": 2,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 22,
+       "y": 3,
+       "x2": 19,
+       "y2": 9,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 25,
+       "y": 11,
+       "x2": 15,
+       "y2": 25,
+       "color": "o"
+      },
+      {
+       "op": "line",
+       "x": 24,
+       "y": 11,
+       "x2": 19,
+       "y2": 18,
+       "color": "o"
+      },
+      {
+       "op": "rect",
+       "x": 13,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 13,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "rect",
+       "x": 19,
+       "y": 11,
+       "w": 2,
+       "h": 3,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 19,
+       "y": 11,
+       "color": "w"
+      },
+      {
+       "op": "pixel",
+       "x": 11,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 21,
+       "y": 14,
+       "color": "r"
+      },
+      {
+       "op": "pixel",
+       "x": 15,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "rect",
+       "x": 16,
+       "y": 16,
+       "w": 2,
+       "h": 1,
+       "color": "e"
+      },
+      {
+       "op": "pixel",
+       "x": 18,
+       "y": 15,
+       "color": "e"
+      },
+      {
+       "op": "outline",
+       "color": "k",
+       "diagonal": false
+      }
+     ]
+    },
+    {
+     "name": "pocket",
+     "ops": [
+      {
+       "op": "grid",
+       "x": 4,
+       "y": 24,
+       "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "kssssssssssssssssssssssk",
+        "kggggggggggggggggggggGDk",
+        "kgggssgssgssgssgssgsgGDk",
+        "kGGGGGGGGGGGGGGGGGGGGGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kggggggggggggggggggggGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kgsgggggggggggggggggsGDk",
+        "kkgggggggggggggggggggGkk",
+        "..kkkgggggggggggggskkk..",
+        ".....kkkgggggggskkk.....",
+        "........kDDDDDDk........",
+        "........kkkkkkkk........"
+       ]
+      }
+     ],
+     "x": 10,
+     "y": 20
+    }
+   ]
+  }
+ ],
+ "animations": {
+  "run": {
+   "frames": [
+    "f00",
+    "f01",
+    "f02",
+    "f03",
+    "f04",
+    "f05",
+    "f06",
+    "f07",
+    "f08",
+    "f09",
+    "f10",
+    "f11",
+    "f12",
+    "f13",
+    "f14",
+    "f15",
+    "f16"
+   ]
+  }
+ }
+}

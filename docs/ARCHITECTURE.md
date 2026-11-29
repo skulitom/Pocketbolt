@@ -1,0 +1,113 @@
+# Architecture
+
+```
+ Android app (Kotlin, Compose)                      guest (Ubuntu under proot)
+ ─────────────────────────────                      ──────────────────────────
+ ui/       chat, run cards, setup, mascot (art/build.py)
+ update/   new versions, from GitHub releases
+ chat/     one Chat per conversation
+ engine/   Engine ◀── stream-json / JSON-RPC ─────▶ claude, codex, agy
+                          pipes                        │ stdio MCP
+ bridge/   unix socket ◀───────────────────────────── pocketbolt-bridge, phone, open-url
+ runs/     every command ── pty ──────────────────▶ bash -c …
+              │                        └ or Android's /system/bin/sh, without proot
+              └─ /pocketbolt/runs/<id>/run.json, output.log   (readable from the guest)
+ guest/    proot command line, Ubuntu image, pty spawn (native/src/pocketbolt.c)
+```
+
+## Decisions
+
+**proot, not a patched binary.** Agent CLIs are Linux programs that expect glibc,
+`/etc/resolv.conf`, `/tmp`, `/usr/bin/env`, and a package manager for the tools they
+call. proot gives them all of that without root. The price is slower system calls.
+
+**Executables live in the APK.** Since Android 10 an app may not `execve` files from
+its data directory. proot and its loader ship as `lib*.so` and run from
+`nativeLibraryDir`; the loader then maps guest programs, which is allowed. So the app
+can target a current SDK instead of staying on 28 as Termux does.
+
+**A unix socket, not a port.** Every app on the phone can connect to 127.0.0.1. The
+bridge socket is in app-private storage, and the peer's uid is checked as well.
+
+**A run belongs to the person.** `Runs.start` is only reachable from a tap. An agent
+can propose (`suggest_command`, or a code block), wait, and read; it cannot press Run,
+and it cannot type into a running command. Its own shell tool is separate, and goes
+through its own permission mode: in Auto it runs commands itself, and offers one only
+when asked to or when the command needs the person. Both reach Android's own shell, the
+card with target `android`, the agent's shell with the `android` command.
+
+**What is approved is what is shown.** Commands on run and permission cards are wrapped,
+never cut off; characters that draw nothing or reorder text are spelled out
+(`ui/Visible.kt`); a card that has to scroll says so.
+
+**One record, two readers.** The card on screen and what the agent is told come from
+the same `Run` and the same log file. Output is cleaned once (`runs/Cleaner.kt`:
+escape sequences dropped, carriage returns applied), then shown and logged.
+
+**How the agent hears about a run:**
+1. `suggest_command` is waiting for it: the result is the tool result.
+2. Otherwise, with "Send results to the agent" on, it arrives as a message when the
+   command ends, or when the current turn does.
+3. With that off, it is attached to the person's next message.
+4. At any time, through `read_run`, `list_runs` or the log file.
+
+Command output reaches the agent inside a tag with a random name, marked as data, so
+that text printed by a command cannot close the tag and speak as the person.
+
+**Auto by default, with the maker's own reviewer.** Each agent starts in its "works on
+its own" mode: Claude's `auto`, Codex's `auto_review`, Antigravity's `auto`. The modes
+that skip every check are not offered: these are the person's real files, shared
+storage has no undo, and there is no sandbox underneath.
+
+**Connectors are off.** A Claude account's connectors (mail, drive, calendar) would
+attach to every chat, at a large cost in context, and would put a mailbox within reach
+of an agent that is reading arbitrary files. Settings has a switch.
+
+**Agent processes are disposable.** One per open chat, started on the first message,
+closed after four idle minutes to give the memory back, and resumed by the CLI's own
+conversation id.
+
+**Updates come from GitHub releases, and the key decides.** `update/Updater.kt` asks for
+the latest release a few times a day (a persisted `JobScheduler` job), downloads the APK and
+checks its size and SHA-256 against the release, then package, version and signing
+certificate against the installed copy, before Android is asked to install it; Android
+checks the last three again. Nobody who can push to the repository can publish an update
+without the release key, which is on no server. It installs when no command or agent is
+running and the app is not on screen. A "no" to Android's question is remembered for that
+version.
+
+**The phone may sleep while a card waits.** A foreground service keeps the process
+alive while anything is open, but the CPU wake lock is held only while a command or an
+agent is doing something, not while the next move is a tap.
+
+## Limits worth knowing
+
+- Not root. Other apps' private data is out of reach, including `/sdcard/Android/data`.
+  An adb-level target (Shizuku or wireless debugging) would be a new `Target`.
+- `--kill-on-exit`: when a command's main process ends, whatever it left in the
+  background ends too.
+- Android 12+ kills child processes beyond 32 across all apps ("phantom processes").
+  Developer options has a switch, "Disable child process restrictions". Pocketbolt does
+  not change it.
+- Command logs are capped at 20 MB each. Chats and logs stay on the phone, and are
+  excluded from backups.
+- Sign-in output is never written to disk, so one-time codes do not end up in logs
+  that an agent can read.
+
+## Security notes
+
+- The agents' credentials sit in app-private storage, readable by whatever runs in
+  the guest: the agent itself, and every command that is run there. That is the same
+  trust level as a CLI on a laptop.
+- proot is not a security boundary, and `android` runs outside it: what an agent runs
+  there can also reach Pocketbolt's own private files, such as its settings and chats.
+- From an app's uid Android 15 refuses `am start`, `am broadcast`, `settings`, `input`
+  and `screencap` (checked on the POCO C65), so the shell cannot be used to get around
+  `phone open` and `phone share`, which ask.
+- With "All files access", an agent can change the person's real files. In the default
+  mode, Auto, it does so without asking; only the maker's reviewer stands in between.
+  "Ask first" is one menu away, per agent.
+- The debug build has two adb-only receivers: `DebugExec` runs a script inside the
+  app, `DebugUi` presses Pocketbolt's own buttons. Both require
+  `android.permission.DUMP`, which only adb and the system hold, and both are absent
+  from release builds.

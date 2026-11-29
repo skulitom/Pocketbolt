@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by art/build.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="54"
+    android:viewportHeight="54">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,11h10v1h-10zM26,12h9v1h-9zM25,13h10v1h-10zM25,14h9v1h-9zM24,15h10v1h-10zM24,16h9v1h-9zM23,17h10v1h-10zM23,18h9v1h-9zM23,19h15v1h-15zM22,20h3v1h-3zM26,20h5v1h-5zM32,20h5v1h-5zM22,21h2v1h-2zM26,21h4v1h-4zM32,21h5v1h-5zM21,22h3v1h-3zM26,22h4v1h-4zM32,22h4v1h-4zM21,23h14v1h-14zM20,24h6v1h-6zM27,24h2v1h-2zM30,24h5v1h-5zM20,25h7v1h-7zM29,25h5v1h-5zM19,26h14v1h-14zM16,29h22v1h-22zM16,30h3v1h-3zM21,30h1v1h-1zM24,30h1v1h-1zM27,30h1v1h-1zM30,30h1v1h-1zM33,30h1v1h-1zM35,30h3v1h-3zM16,31h22v1h-22zM16,32h22v1h-22zM16,33h1v1h-1zM18,33h17v1h-17zM36,33h2v1h-2zM16,34h1v1h-1zM18,34h17v1h-17zM36,34h2v1h-2zM16,35h22v1h-22zM16,36h1v1h-1zM18,36h17v1h-17zM36,36h2v1h-2zM16,37h1v1h-1zM18,37h17v1h-17zM36,37h2v1h-2zM17,38h20v1h-20zM20,39h13v1h-13zM23,40h7v1h-7zM24,41h6v1h-6z" />
+</vector>

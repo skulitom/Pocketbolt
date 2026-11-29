@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn by art/build.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="54"
+    android:viewportHeight="54">
+    <path
+        android:fillColor="#5FD0A5"
+        android:pathData="M16,29h20v1h-20zM16,30h3v1h-3zM21,30h1v1h-1zM24,30h1v1h-1zM27,30h1v1h-1zM30,30h1v1h-1zM33,30h1v1h-1zM35,30h1v1h-1zM16,32h20v1h-20zM16,33h1v1h-1zM18,33h17v1h-17zM16,34h1v1h-1zM18,34h17v1h-17zM16,35h20v1h-20zM16,36h1v1h-1zM18,36h17v1h-17zM16,37h1v1h-1zM18,37h17v1h-17zM17,38h19v1h-19zM20,39h13v1h-13zM23,40h7v1h-7z" />
+    <path
+        android:fillColor="#FFD35C"
+        android:pathData="M26,11h8v1h-8zM35,11h1v1h-1zM28,12h5v1h-5zM34,12h1v1h-1zM25,13h1v1h-1zM27,13h5v1h-5zM34,13h1v1h-1zM27,14h5v1h-5zM33,14h1v1h-1zM24,15h1v1h-1zM26,15h5v1h-5zM33,15h1v1h-1zM26,16h5v1h-5zM32,16h1v1h-1zM23,17h1v1h-1zM25,17h5v1h-5zM32,17h1v1h-1zM25,18h5v1h-5zM31,18h1v1h-1zM24,19h14v1h-14zM26,20h4v1h-4zM32,20h3v1h-3zM23,21h1v1h-1zM26,21h4v1h-4zM32,21h2v1h-2zM36,21h1v1h-1zM22,22h2v1h-2zM26,22h4v1h-4zM32,22h2v1h-2zM23,23h9v1h-9zM21,24h5v1h-5zM27,24h2v1h-2zM30,24h2v1h-2zM34,24h1v1h-1zM21,25h6v1h-6zM29,25h2v1h-2zM33,25h1v1h-1zM19,26h12v1h-12z" />
+    <path
+        android:fillColor="#0B1613"
+        android:pathData="M26,10h10v1h-10zM25,11h1v1h-1zM36,11h1v1h-1zM25,12h1v1h-1zM35,12h1v1h-1zM24,13h1v1h-1zM35,13h1v1h-1zM24,14h1v1h-1zM34,14h1v1h-1zM23,15h1v1h-1zM34,15h1v1h-1zM23,16h1v1h-1zM33,16h1v1h-1zM22,17h1v1h-1zM33,17h1v1h-1zM22,18h1v1h-1zM32,18h6v1h-6zM22,19h1v1h-1zM38,19h1v1h-1zM21,20h1v1h-1zM37,20h1v1h-1zM21,21h1v1h-1zM37,21h1v1h-1zM20,22h1v1h-1zM36,22h1v1h-1zM20,23h1v1h-1zM35,23h1v1h-1zM19,24h1v1h-1zM35,24h1v1h-1zM19,25h1v1h-1zM34,25h1v1h-1zM18,26h1v1h-1zM33,26h1v1h-1zM15,27h24v1h-24zM15,28h1v1h-1zM38,28h1v1h-1zM15,29h1v1h-1zM38,29h1v1h-1zM15,30h1v1h-1zM38,30h1v1h-1zM15,31h1v1h-1zM38,31h1v1h-1zM15,32h1v1h-1zM38,32h1v1h-1zM15,33h1v1h-1zM38,33h1v1h-1zM15,34h1v1h-1zM38,34h1v1h-1zM15,35h1v1h-1zM38,35h1v1h-1zM15,36h1v1h-1zM38,36h1v1h-1zM15,37h1v1h-1zM38,37h1v1h-1zM15,38h2v1h-2zM37,38h2v1h-2zM17,39h3v1h-3zM34,39h3v1h-3zM20,40h3v1h-3zM31,40h3v1h-3zM23,41h1v1h-1zM30,41h1v1h-1zM23,42h8v1h-8z" />
+    <path
+        android:fillColor="#C4F7E0"
+        android:pathData="M16,28h22v1h-22zM19,30h2v1h-2zM22,30h2v1h-2zM25,30h2v1h-2zM28,30h2v1h-2zM31,30h2v1h-2zM34,30h1v1h-1zM17,33h1v1h-1zM35,33h1v1h-1zM17,34h1v1h-1zM35,34h1v1h-1zM17,36h1v1h-1zM35,36h1v1h-1zM17,37h1v1h-1zM35,37h1v1h-1zM33,39h1v1h-1zM30,40h1v1h-1z" />
+    <path
+        android:fillColor="#3FA983"
+        android:pathData="M36,29h1v1h-1zM36,30h1v1h-1zM16,31h21v1h-21zM36,32h1v1h-1zM36,33h1v1h-1zM36,34h1v1h-1zM36,35h1v1h-1zM36,36h1v1h-1zM36,37h1v1h-1zM36,38h1v1h-1z" />
+    <path
+        android:fillColor="#F2A33A"
+        android:pathData="M34,11h1v1h-1zM33,12h1v1h-1zM32,13h2v1h-2zM32,14h1v1h-1zM31,15h2v1h-2zM31,16h1v1h-1zM30,17h2v1h-2zM30,18h1v1h-1zM35,20h2v1h-2zM34,21h2v1h-2zM34,22h2v1h-2zM33,23h2v1h-2zM32,24h2v1h-2zM31,25h2v1h-2zM31,26h2v1h-2z" />
+    <path
+        android:fillColor="#FFF3BF"
+        android:pathData="M26,12h2v1h-2zM26,13h1v1h-1zM25,14h2v1h-2zM25,15h1v1h-1zM24,16h2v1h-2zM24,17h1v1h-1zM23,18h2v1h-2zM23,19h1v1h-1zM22,20h2v1h-2zM22,21h1v1h-1zM21,22h1v1h-1zM21,23h1v1h-1zM20,24h1v1h-1zM20,25h1v1h-1z" />
+    <path
+        android:fillColor="#237A60"
+        android:pathData="M37,29h1v1h-1zM37,30h1v1h-1zM37,31h1v1h-1zM37,32h1v1h-1zM37,33h1v1h-1zM37,34h1v1h-1zM37,35h1v1h-1zM37,36h1v1h-1zM37,37h1v1h-1zM24,41h6v1h-6z" />
+    <path
+        android:fillColor="#14201C"
+        android:pathData="M25,20h1v1h-1zM31,20h1v1h-1zM24,21h2v1h-2zM30,21h2v1h-2zM24,22h2v1h-2zM30,22h2v1h-2zM26,24h1v1h-1zM29,24h1v1h-1zM27,25h2v1h-2z" />
+    <path
+        android:fillColor="#103A2E"
+        android:pathData="M16,26h2v1h-2zM34,26h4v1h-4z" />
+    <path
+        android:fillColor="#FF8F6B"
+        android:pathData="M22,23h1v1h-1zM32,23h1v1h-1z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,20h1v1h-1zM30,20h1v1h-1z" />
+</vector>

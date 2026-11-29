@@ -1,0 +1,85 @@
+# Pocketbolt
+
+![A little lightning bolt in a pocket watches a command appear on a card, a finger taps Run, and the bolt hops while the output fills in](docs/media/banner.gif)
+
+**AI coding agents on your Android phone, working on the phone itself.** Pocketbolt runs
+Claude Code, Codex and Antigravity's own command line tools on the device, next to your
+photos, downloads and documents. No PC, no server, no root, no terminal.
+
+[Download the latest release](https://github.com/skulitom/Pocketbolt/releases/latest) ·
+[How it works](docs/ARCHITECTURE.md) · [Add another agent](docs/ADDING-AN-AGENT.md)
+
+- **A Run button on every command the agent suggests.** Tap it, and you and the agent both
+  see the live output, the exit code and the log. You can edit the command first, type into
+  it while it runs, or stop it.
+- **Agents also work on their own.** In Auto mode they run commands themselves and hand you
+  one only when it needs you. Each agent has an "Ask first" mode too.
+- **A real Linux.** Ubuntu 24.04 with `apt`, Python, Node, ffmpeg and whatever else you
+  install, plus Android's own shell.
+- **Your subscription.** Sign in to each agent with its maker's own sign-in. Pick the agent,
+  model and effort per chat.
+- **Slash commands and `@file`**, with suggestions as you type.
+- **Updates itself** from this repository's releases.
+
+## Before you install
+
+Read this part.
+
+- **Agents act on your real files.** With "All files access" on, an agent can change, move or
+  delete anything in shared storage, and Android has no undo. Agents start in Auto, where the
+  maker's own reviewer is the only thing between them and your files. Switch an agent to "Ask
+  first" in the chat if you would rather approve each step. Leave file access off and it sees
+  only its own folder.
+- **proot is not a sandbox.** What runs inside can reach everything the app can, including
+  the agents' sign-ins.
+- **It is young.** It has been tested on one phone (Xiaomi POCO C65, Android 15). It needs a
+  64-bit ARM phone with Android 11 or later, about 2 GB of free space and some patience.
+- Not from a store: you install an APK, and Android will warn you about that.
+
+## Install
+
+1. Download `pocketbolt-<version>.apk` from the
+   [latest release](https://github.com/skulitom/Pocketbolt/releases/latest) and open it.
+   Every release is signed with the same key; its certificate's SHA-256 is
+   `7d1ba6c005193ccd79846ec70b2ff7aaac9de5ccacb1da1f9a02897fea542f07`.
+2. Press **Install Linux** (28 MB).
+3. Install the agents you have a subscription for, and sign in to each.
+4. Turn on file access if you want agents to see your files, and allow updates if you want them.
+
+## Updates
+
+Pocketbolt looks at this repository's latest release a few times a day, downloads it
+(about 3 MB, also on mobile data) and installs it when nothing is running and the app is not on
+screen. A file is accepted only if its size and SHA-256 match the release and it is signed with
+the key the installed copy is signed with. Some phones still ask for a tap. An agent can look
+for one too, with `phone update`. All of it can be turned off in Settings.
+
+## The agents
+
+Pocketbolt contains none of them. Each is downloaded unmodified from its maker by its maker's
+installer, uses its maker's sign-in, and is yours to use under that maker's terms:
+[Claude Code](https://code.claude.com/docs/en/legal-and-compliance),
+[Codex](https://openai.com/policies/terms-of-use/),
+[Antigravity](https://antigravity.google/terms). Pocketbolt never sees your password, and the
+only servers it talks to itself are Ubuntu's, once, and GitHub's, for updates. It is an independent project, not
+affiliated with or endorsed by Anthropic, OpenAI or Google.
+
+## Build
+
+Needs the Android SDK (platform 36), an NDK and JDK 17 or later.
+
+    bash native/build.sh          # proot and helpers, from pinned sources
+    ./gradlew :app:assembleDebug
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+Tests: `./gradlew :app:testDebugUnitTest`. With `-PubuntuTar=<ubuntu-base tarball>` they also
+unpack the real image. A build you sign yourself cannot update from these releases; point
+`REPO` in `app/build.gradle.kts` at your own.
+
+The art is drawn with [Pixelbolt](https://github.com/skulitom/Pixelbolt) by
+[art/build.py](art/build.py).
+
+## Licence
+
+[MIT](LICENSE). The app also ships proot (GPL-2.0-or-later) and talloc (LGPL-3.0-or-later);
+their sources come with every release. See [THIRD-PARTY.md](THIRD-PARTY.md).

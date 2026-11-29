@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+.kotlin/
+*.apk
+*.iml
+native/.cache/
+native/.build/
+app/src/main/jniLibs/
+keystore/
+*.jks
+*.keystore
+*release.properties

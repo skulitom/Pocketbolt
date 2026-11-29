@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only these can ever be handed to another app. Agent credentials (ubuntu/root/.claude and friends) are not among them. -->
+<paths>
+    <external-path name="sdcard" path="." />
+    <files-path name="runs" path="pocketbolt/runs/" />
+    <files-path name="work" path="ubuntu/root/share/" />
+</paths>

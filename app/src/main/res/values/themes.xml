@@ -1,0 +1,10 @@
+<resources>
+    <color name="icon_background">#173C31</color>
+    <string name="app_name">Pocketbolt</string>
+
+    <style name="Theme.Pocketbolt" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#0E1513</item>
+    </style>
+</resources>

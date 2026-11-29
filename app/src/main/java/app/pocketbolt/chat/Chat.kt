@@ -13,6 +13,7 @@ import app.pocketbolt.engine.Engines
 import app.pocketbolt.engine.FULL
 import app.pocketbolt.engine.LaunchOptions
 import app.pocketbolt.engine.Question
+import app.pocketbolt.engine.Trace
 import app.pocketbolt.guest.Guest
 import app.pocketbolt.runs.Run
 import app.pocketbolt.runs.RunState
@@ -157,6 +158,14 @@ class Chat(
     var since = 0L
         private set
 
+    /** What the agent waits for when it is neither thinking, writing nor running something. */
+    var phase by mutableStateOf("")
+        private set
+
+    /** Kept after the process is gone, so that its end can still be looked into. */
+    var trace: Trace? = null
+        private set
+
     /** What the agent is doing, in a few words. */
     val step: String
         get() = (items.lastOrNull { it !is Item.User } as? Item.Tool)?.takeIf { !it.done }?.title.orEmpty()
@@ -185,7 +194,7 @@ class Chat(
         }
         items += Item.User(text, files)
         if (meta.title.isEmpty()) meta = meta.copy(title = text.lineSequence().first().ifBlank { files.firstOrNull()?.name.orEmpty() }.take(60))
-        deliver(if (files.isEmpty()) text else text + "\n\nAttached files:\n" + files.joinToString("\n") { "- " + it.path })
+        deliver(withFiles(text, files))
     }
 
     /** After the app was closed mid-turn. */
@@ -219,6 +228,8 @@ class Chat(
             LaunchOptions(meta.id, meta.conversation, meta.cwd, meta.model, meta.effort, meta.mode, briefing(), connectors()),
         )
         engine = e
+        trace = e.trace
+        phase = "Starting " + Engines[meta.engine].label
         // Subscribed before start(): the flow replays nothing.
         feed = scope.launch(Dispatchers.Main.immediate, CoroutineStart.UNDISPATCHED) { e.events.collect { if (engine === e) onEvent(it) } }
         e.start()
@@ -226,8 +237,14 @@ class Chat(
     }
 
     private fun onEvent(e: EngineEvent) {
+        // Some agents go on by themselves after a turn, when a task in the background ends.
+        if (!busy && idle?.isActive == true) sleepLater()
         when (e) {
             is EngineEvent.Up -> up = true
+            is EngineEvent.Status -> {
+                phase = e.text
+                return
+            }
             is EngineEvent.Commands, is EngineEvent.Models -> {
                 onLearn(this, e)
                 return
@@ -249,7 +266,13 @@ class Chat(
             is EngineEvent.ToolStart -> if (e.name != "mcp__pocketbolt__suggest_command" && e.name != "AskUserQuestion") {
                 items += Item.Tool(e.id, e.name, e.title, e.detail.take(MAX_KEPT))
             }
+            is EngineEvent.ToolOutput -> {
+                val at = items.indexOfLast { it is Item.Tool && it.id == e.id }
+                if (at >= 0) items[at] = (items[at] as Item.Tool).copy(output = e.output.takeLast(MAX_KEPT))
+                return // saved when the tool ends
+            }
             is EngineEvent.ToolEnd -> {
+                phase = "Waiting for the model"
                 val at = items.indexOfLast { it is Item.Tool && it.id == e.id }
                 if (at >= 0) items[at] = (items[at] as Item.Tool).copy(output = e.output.take(MAX_KEPT), done = true, error = e.error)
             }
@@ -325,10 +348,35 @@ class Chat(
         changed()
     }
 
+    /** Asks the agent to stop. One that does not react within seconds is ended: Stop has to mean stop. */
     fun interrupt() {
         for (id in waiting.toList()) runs.dismiss(id)
-        engine?.interrupt()
+        val e = engine ?: return
+        e.interrupt()
+        scope.launch(Dispatchers.Main) {
+            delay(STOP_MS)
+            if (engine === e && busy) {
+                trace?.add(Trace.Kind.NOTE, "It did not react to Stop within ${STOP_MS / 1000} s and was ended.")
+                sleep()
+                items += Item.Note("Stopped. ${Engines[meta.engine].label} did not react, so it was closed. The conversation is kept.")
+                changed()
+            }
+        }
     }
+
+    /** Ends a process that seems stuck, starts a new one, and picks the work up again. */
+    fun restart() {
+        val last = items.indexOfLast { it is Item.User }
+        val user = items.getOrNull(last) as? Item.User ?: return
+        val nothingYet = items.drop(last + 1).none { it is Item.Tool || it is Item.Text || it is Item.RunCard || it is Item.Ask }
+        sleep()
+        items += Item.Note("${Engines[meta.engine].label} was restarted.")
+        // It may never have got the message; if it did something with it, it carries on from there.
+        deliver(if (nothingYet) withFiles(user.text, user.files) else "Continue where you left off.")
+    }
+
+    private fun withFiles(text: String, files: List<Attachment>) =
+        if (files.isEmpty()) text else text + "\n\nAttached files:\n" + files.joinToString("\n") { "- " + it.path }
 
     fun setMode(c: Choice) {
         meta = meta.copy(mode = c.id)
@@ -424,5 +472,6 @@ class Chat(
     private companion object {
         const val MAX_KEPT = 20_000
         const val IDLE_MS = 4 * 60_000L
+        const val STOP_MS = 7_000L
     }
 }

@@ -62,6 +62,7 @@ object CodexSpec : EngineSpec {
 class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : Engine {
     private val _events = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 4096)
     override val events: Flow<EngineEvent> = _events
+    override val trace = Trace()
     private var proc: Proc? = null
 
     private val rpc = JsonRpc(
@@ -69,6 +70,7 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
         onRequest = ::onRequest,
         onNotify = { m, p -> CodexMap.notification(m, p).forEach(::emit).also { track(m, p) } },
         onExit = { c, e -> emit(EngineEvent.Exited(c, e)) },
+        trace = trace,
     )
 
     @Volatile private var mode = opts.mode
@@ -101,6 +103,7 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
             r.onSuccess {
                 rpc.notify("initialized")
                 emit(EngineEvent.Up)
+                emit(EngineEvent.Status("Opening a conversation"))
                 rpc.call("model/list", EMPTY) { m -> m.onSuccess { emit(EngineEvent.Models(CodexMap.models(it))) } }
                 rpc.call("skills/list", buildJsonObject { putJsonArray("cwds") { add(opts.cwd) } }) { s ->
                     emit(EngineEvent.Commands(CodexMap.commands(s.getOrDefault(EMPTY), skills)))
@@ -189,6 +192,7 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
     }
 
     private fun startTurn(t: String, input: JsonArray) {
+        emit(EngineEvent.Status("Waiting for the model"))
         val p = buildJsonObject {
             put("threadId", t)
             put("input", input)

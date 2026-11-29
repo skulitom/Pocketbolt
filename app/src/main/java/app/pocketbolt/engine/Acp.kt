@@ -45,6 +45,8 @@ object AntigravitySpec : EngineSpec {
             "echo '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"logout\",\"params\":{}}'; sleep 4; } | timeout 25 agy acp",
     )
 
+    override val log = "/root/.gemini/antigravity-cli/log" to "acp-"
+
     override val env = mapOf(
         // 260 MB must never download by itself on a phone; Settings has an Update button.
         "AGY_CLI_DISABLE_AUTO_UPDATE" to "1",
@@ -80,6 +82,7 @@ class AcpEngine(
 ) : Engine {
     private val _events = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 4096)
     override val events: Flow<EngineEvent> = _events
+    override val trace = Trace()
     private var proc: Proc? = null
     private val map = AcpMap()
 
@@ -92,13 +95,17 @@ class AcpEngine(
             else if (m == "session/update") map.update(p.o("update")).filterIsInstance<EngineEvent.Commands>().forEach(::emit)
         },
         onExit = { c, e -> emit(EngineEvent.Exited(c, e)) },
+        trace = trace,
     )
 
     private var modeIds: List<String> = emptyList()
     private var currentMode = ""
     private var session: String? = null
     private var replaying = false
-    private var promptOpen = false
+    private var ready = false
+
+    /** Prompts that have not been answered yet. */
+    private var open = 0
     private val queued = ArrayDeque<String>()
     private val lock = Any()
     private val asks = ConcurrentHashMap<String, Pair<JsonElement, JsonArray>>()
@@ -119,7 +126,7 @@ class AcpEngine(
         }
         rpc.call("initialize", init) { r ->
             r.onFailure(::fail)
-            r.onSuccess { emit(EngineEvent.Up); open(it.o("agentCapabilities")) }
+            r.onSuccess { emit(EngineEvent.Up); emit(EngineEvent.Status("Opening a conversation")); open(it.o("agentCapabilities")) }
         }
     }
 
@@ -158,7 +165,8 @@ class AcpEngine(
                 synchronized(lock) { session = id }
                 modeIds = ok.o("modes").a("availableModes").mapNotNull { m -> (m as? JsonObject)?.s("id") }
                 currentMode = ok.o("modes").s("currentModeId").orEmpty()
-                applyMode(native(opts.mode)) { pump() }
+                emit(EngineEvent.Status("Choosing the mode"))
+                applyMode(native(opts.mode)) { ready = true; pump() }
             }
         }
     }
@@ -166,7 +174,7 @@ class AcpEngine(
     private fun fail(e: Throwable) {
         val m = e.message.orEmpty()
         if (e is JsonRpc.Err && e.code == -32000L) emit(EngineEvent.NeedsSignIn("$label is not signed in."))
-        synchronized(lock) { promptOpen = false; queued.clear() }
+        synchronized(lock) { open = 0; queued.clear() }
         emit(EngineEvent.TurnEnd(m.ifBlank { "$label refused the request." }, 0.0))
     }
 
@@ -175,15 +183,16 @@ class AcpEngine(
         pump()
     }
 
-    /** A session takes one prompt at a time. */
+    /** A prompt that arrives while another is being worked on steers it. */
     private fun pump() {
         val (id, text) = synchronized(lock) {
             val s = session ?: return
-            if (promptOpen) return
+            if (!ready) return
             val t = queued.removeFirstOrNull() ?: return
-            promptOpen = true
+            open++
             s to t
         }
+        emit(EngineEvent.Status("Waiting for the model"))
         val t0 = System.nanoTime()
         val params = buildJsonObject {
             put("sessionId", id)
@@ -193,8 +202,8 @@ class AcpEngine(
             r.onFailure(::fail)
             r.onSuccess {
                 map.endTurn()
-                val more = synchronized(lock) { promptOpen = false; queued.isNotEmpty() }
-                if (more) pump() else {
+                val more = synchronized(lock) { open = (open - 1).coerceAtLeast(0); open > 0 }
+                if (!more) {
                     val why = it.s("stopReason")
                     val err = when (why) {
                         null, "end_turn", "cancelled" -> null
@@ -206,6 +215,7 @@ class AcpEngine(
                 }
             }
         }
+        pump()
     }
 
     private fun onRequest(id: JsonElement, method: String, p: JsonObject) {
@@ -303,7 +313,11 @@ class AcpMap {
 
     private fun end(u: JsonObject): List<EngineEvent> {
         val status = u.s("status")
-        if (status != "completed" && status != "failed") return emptyList()
+        if (status != "completed" && status != "failed") {
+            // Still running: show what it has printed so far.
+            val sofar = if (u.s("sessionUpdate") == "tool_call_update") output(u) else ""
+            return if (sofar.isEmpty()) emptyList() else listOf(EngineEvent.ToolOutput(u.s("toolCallId").orEmpty(), sofar))
+        }
         return listOf(EngineEvent.ToolEnd(u.s("toolCallId").orEmpty(), detail(u).ifEmpty { raw(u["rawOutput"]) }, status == "failed"))
     }
 
@@ -323,6 +337,8 @@ class AcpMap {
             else -> ""
         }
     }.ifBlank { raw(u["rawInput"]) }
+
+    private fun output(u: JsonObject): String = u.a("content").joinToString("\n") { e -> (e as? JsonObject)?.o("content")?.s("text").orEmpty() }.ifBlank { raw(u["rawOutput"]) }
 
     private fun raw(e: JsonElement?): String = when (e) {
         null, is kotlinx.serialization.json.JsonNull -> ""

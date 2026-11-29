@@ -32,6 +32,9 @@ interface EngineSpec {
     /** Sign-in by typing a code on the maker's page, which needs no page to find its way back here. Empty: none. */
     val codeLoginCommand: List<String> get() = emptyList()
 
+    /** Where in the guest the CLI keeps its own logs, if it does: a folder, and what the file names start with. */
+    val log: Pair<String, String>? get() = null
+
     /** What every process of this agent needs in its environment. */
     val env: Map<String, String> get() = emptyMap()
 
@@ -89,6 +92,9 @@ data class LaunchOptions(
 interface Engine {
     val events: Flow<EngineEvent>
 
+    /** What was said lately, for looking into a turn that does not seem to move. */
+    val trace: Trace
+
     fun start()
 
     fun send(text: String)
@@ -117,6 +123,9 @@ sealed interface EngineEvent {
     /** The process is up and answering, though no turn has started. */
     data object Up : EngineEvent
     data class Ready(val conversation: String, val model: String) : EngineEvent
+
+    /** What is being waited for, when that is neither text nor a tool. */
+    data class Status(val text: String) : EngineEvent
     data class Commands(val list: List<SlashCommand>) : EngineEvent
     data class Models(val list: List<ModelInfo>) : EngineEvent
 
@@ -126,6 +135,9 @@ sealed interface EngineEvent {
 
     data class ToolStart(val id: String, val name: String, val title: String, val detail: String) : EngineEvent
     data class ToolEnd(val id: String, val output: String, val error: Boolean) : EngineEvent
+
+    /** All the output so far of a tool that is still running. */
+    data class ToolOutput(val id: String, val output: String) : EngineEvent
 
     data class Ask(
         val id: String,

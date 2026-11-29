@@ -52,6 +52,8 @@ are denied without being asked (checked on 2.1.332).
   matched on the exact tool name; the title is free text and proves nothing.
 - `AGY_CLI_DISABLE_AUTO_UPDATE=1`, and `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1` because
   the guest has no keyring. Sign out with the ACP `logout` request.
+- A prompt sent while a turn runs steers it, so messages are not held back. Its own log
+  is `~/.gemini/antigravity-cli/log/acp-*.log`.
 - Reported elsewhere to crash on phones with a 39-bit address space. 1.5.20 runs
   unpatched on one (POCO C65) under proot.
 

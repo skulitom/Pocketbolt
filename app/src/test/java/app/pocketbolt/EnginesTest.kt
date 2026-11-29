@@ -240,3 +240,36 @@ class CompleteTest {
 
     @Test fun appCommandsAreUnique() = assertEquals(APP_COMMANDS.size, APP_COMMANDS.map { it.name }.toSet().size)
 }
+
+class TraceTest {
+    @Test fun streamsAreCountedNotListed() {
+        val t = app.pocketbolt.engine.Trace()
+        repeat(500) { t.add(app.pocketbolt.engine.Trace.Kind.IN, """{"update":{"sessionUpdate":"agent_thought_chunk","content":{"text":"w$it"}}}""") }
+        t.add(app.pocketbolt.engine.Trace.Kind.IN, """{"update":{"sessionUpdate":"tool_call"}}""")
+        assertEquals(listOf("agent_thought_chunk ×500"), t.all().dropLast(1).map { it.text })
+        assertEquals(2, t.all().size)
+    }
+
+    @Test fun itForgetsTheOldest() {
+        val t = app.pocketbolt.engine.Trace()
+        repeat(1000) { t.add(app.pocketbolt.engine.Trace.Kind.OUT, "m$it " + "x".repeat(5000)) }
+        assertTrue(t.all().size <= 250 && t.all().last().text.startsWith("m999") && t.all().all { it.text.length <= 360 })
+    }
+
+    @Test fun oneBadMessageDoesNotEndTheConversation() {
+        var got = 0
+        val rpc = JsonRpc("t", true, onRequest = { _, _, _ -> }, onNotify = { m, _ -> if (m == "bad") error("boom") else got++ }, onExit = { _, _ -> })
+        rpc.onLine("""{"method":"good"}""")
+        rpc.onLine("""{"method":"bad"}""")
+        rpc.onLine("""{"method":"good"}""")
+        assertEquals(2, got)
+    }
+
+    @Test fun aRunningToolShowsWhatItPrintedSoFar() {
+        val m = AcpMap()
+        m.update(j("""{"sessionUpdate":"tool_call","toolCallId":"t","title":"ls","kind":"execute","status":"pending"}"""))
+        val o = m.update(j("""{"sessionUpdate":"tool_call_update","toolCallId":"t","status":"in_progress","content":[{"type":"content","content":{"type":"text","text":"a\\nb"}}]}""")).single() as EngineEvent.ToolOutput
+        assertEquals("t", o.id)
+        assertTrue("a" in o.output && "b" in o.output)
+    }
+}

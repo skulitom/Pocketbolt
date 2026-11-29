@@ -41,13 +41,15 @@ class DemoSpec(private val real: EngineSpec) : EngineSpec by real {
 }
 
 class DemoEngine(private val opts: LaunchOptions) : Engine {
+    override val trace = app.pocketbolt.engine.Trace()
     override val events = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 1024)
     private val scope = CoroutineScope(Dispatchers.Default)
     private val asks = ConcurrentHashMap<String, CompletableDeferred<Answer>>()
     private var turn: Job? = null
     private var n = 0
+    private var hung = false
 
-    private suspend fun e(x: EngineEvent) = events.emit(x)
+    private suspend fun e(x: EngineEvent) { trace.add(app.pocketbolt.engine.Trace.Kind.IN, x.toString().replace("thinking=true", "agent_thought_chunk")); events.emit(x) }
 
     override fun start() {
         scope.launch {
@@ -72,6 +74,11 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
             val t = text.lowercase()
             val k = "${System.nanoTime()}"
             try {
+                trace.add(app.pocketbolt.engine.Trace.Kind.OUT, "{\"method\":\"session/prompt\",\"params\":{\"prompt\":\"$t\"}}")
+                e(EngineEvent.Status("Waiting for the model"))
+                if ("hang" in t) { hung = true; delay(3_600_000) }
+                if ("ponder" in t) { for (r in 1..8) think("$k", "Round $r. The audiobooks are in several folders, some of them twice with other names. I could compare sizes first, which is quick, and hash only the files of the same size, which saves reading fifty gigabytes over a slow path. ", false); e(EngineEvent.TextDone("t$k", "Compared the options at length.", true)) }
+                if ("live" in t) { val id = "live$k"; e(EngineEvent.ToolStart(id, "Bash", "Hash the audiobooks", "find /sdcard/Download -name '*.m4b' -exec md5sum {} +")); var o = ""; for (r in 1..14) { o += "%032x  /sdcard/Download/Book $r.m4b\n".format(r * 7919L); e(EngineEvent.ToolOutput(id, o)); delay(900) }; e(EngineEvent.ToolEnd(id, o, false)) }
                 if ("fail" in t) { delay(500); e(EngineEvent.TurnEnd("You have reached your usage limit. It resets at 01:47.", 0.5)); return@launch }
                 if ("crash" in t) { delay(800); e(EngineEvent.Exited(137, "Killed")); return@launch }
                 think(k, "The person wants to know what takes up the space. I will look at shared storage first, then at the biggest folders.")
@@ -101,9 +108,9 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
         }
     }
 
-    private suspend fun think(k: String, s: String) {
+    private suspend fun think(k: String, s: String, end: Boolean = true) {
         for (w in s.split(' ')) { e(EngineEvent.TextDelta("t$k", "$w ", true)); delay(25) }
-        e(EngineEvent.TextDone("t$k", s, true))
+        if (end) e(EngineEvent.TextDone("t$k", s, true))
     }
 
     private suspend fun say(k: String, s: String) {
@@ -127,6 +134,7 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
     }
 
     override fun interrupt() {
+        if (hung) return
         turn?.cancel()
         scope.launch { e(EngineEvent.TurnEnd(null, 0.0)) }
     }

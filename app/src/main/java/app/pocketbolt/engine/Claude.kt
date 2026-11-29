@@ -76,6 +76,7 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
         replay = 0, extraBufferCapacity = 4096, onBufferOverflow = BufferOverflow.SUSPEND,
     )
     override val events: Flow<EngineEvent> = _events
+    override val trace = Trace()
 
     private var proc: Proc? = null
     private val writeLock = Any()
@@ -122,6 +123,7 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
         val errReader = thread(name = "claude-err", isDaemon = true) {
             try {
                 p.stderr!!.bufferedReader().forEachLine { l ->
+                    trace.add(Trace.Kind.ERR, l)
                     synchronized(stderr) {
                         stderr.append(l).append('\n')
                         if (stderr.length > 8000) stderr.delete(0, stderr.length - 8000)
@@ -134,9 +136,15 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
             runBlocking {
                 try {
                     p.stdout.bufferedReader().forEachLine { line ->
-                        val r = parser.parse(line)
-                        r.reply?.let(::write)
-                        r.events.forEach { runBlocking { _events.emit(it) } }
+                        trace.add(Trace.Kind.IN, line)
+                        // One message that cannot be dealt with must not be the last one that is read.
+                        try {
+                            val r = parser.parse(line)
+                            r.reply?.let(::write)
+                            r.events.forEach { runBlocking { _events.emit(it) } }
+                        } catch (e: Exception) {
+                            trace.add(Trace.Kind.NOTE, "Could not deal with the message above: $e")
+                        }
                     }
                 } catch (_: Exception) {
                 }
@@ -213,6 +221,7 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
 
     private fun write(o: JsonObject) {
         val p = proc ?: return
+        trace.add(Trace.Kind.OUT, o.toString())
         synchronized(writeLock) {
             try {
                 p.stdin.write((o.toString() + "\n").toByteArray())

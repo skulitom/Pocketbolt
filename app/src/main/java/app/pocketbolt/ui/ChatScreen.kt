@@ -33,10 +33,8 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,7 +51,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pocketbolt.AppState
 import app.pocketbolt.Screen
-import app.pocketbolt.appState
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
 import kotlinx.coroutines.delay
@@ -153,23 +150,6 @@ private fun Transcript(chat: Chat, modifier: Modifier) {
     }
 }
 
-@Composable
-private fun Busy(chat: Chat, count: Int) {
-    val all by LocalContext.current.appState.runs.all.collectAsState()
-    val waits = remember(all, count, chat.items.lastOrNull()) { chat.waitsForPerson }
-    var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(chat) { while (true) { delay(1000); tick++ } }
-    val secs = tick.let { (System.currentTimeMillis() - chat.since) / 1000 }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Mascot(if (waits) Mood.WAIT else Mood.WORK)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            (if (!chat.up) "Starting" else if (waits) "Waiting for you" else "Working") + if (secs < 5) "" else "  " + span(secs),
-            style = MaterialTheme.typography.bodySmall, color = if (waits) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 internal fun span(secs: Long) = if (secs < 60) "$secs s" else if (secs < 3600) "${secs / 60} min ${secs % 60} s" else "${secs / 3600} h ${secs % 3600 / 60} min"
 
 @Composable
@@ -220,6 +200,10 @@ private fun Steps(chat: Chat, p: Part) {
                 style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Icon(if (open) Icons.collapse else Icons.expand, if (open) "Hide steps" else "Show steps", Modifier.size(18.dp), tint = c.onSurfaceVariant)
+        }
+        val thought = (steps.lastOrNull { it is Item.Text } as? Item.Text)?.text?.trim().orEmpty()
+        if (!open && !last && tools.isEmpty() && thought.isNotEmpty()) {
+            Text(thought, Modifier.padding(start = 36.dp, end = 12.dp, bottom = 10.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (open) {
             Column(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

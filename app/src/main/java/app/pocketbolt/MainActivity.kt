@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
+import app.pocketbolt.ui.ActivityView
 import app.pocketbolt.ui.ChatScreen
 import app.pocketbolt.ui.ChatsDrawer
 import app.pocketbolt.ui.CommandsScreen
@@ -221,6 +222,7 @@ private fun ChatBar(state: AppState, chat: Chat, go: (Screen) -> Unit, openChats
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
     var choosing by remember { mutableStateOf(false) }
+    var activity by remember { mutableStateOf(false) }
     val agent = state.agent(chat.meta.engine)
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box {
@@ -247,6 +249,7 @@ private fun ChatBar(state: AppState, chat: Chat, go: (Screen) -> Unit, openChats
                     entry("Rename", Icons.edit) { renaming = true }
                     entry("Share chat", Icons.share) { shareText(ctx, transcript(chat)) }
                 }
+                if (chat.trace != null) entry("Activity", Icons.bolt) { activity = true }
                 if (agent.signedIn == false) entry("Sign in", Icons.next) { go(Screen.SETUP) }
                 entry("Commands", Icons.terminal) { go(Screen.COMMANDS) }
                 entry("Settings", Icons.settings) { go(Screen.SETTINGS) }
@@ -254,6 +257,7 @@ private fun ChatBar(state: AppState, chat: Chat, go: (Screen) -> Unit, openChats
             }
         }
     }
+    if (activity) ActivityView(state, chat) { activity = false }
     if (renaming) RenameDialog(chat) { renaming = false }
     if (choosing) ModelSheet(state, chat, go) { choosing = false }
 }

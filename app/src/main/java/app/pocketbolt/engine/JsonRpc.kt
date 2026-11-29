@@ -27,6 +27,7 @@ class JsonRpc(
     private val onRequest: (id: JsonElement, method: String, params: JsonObject) -> Unit,
     private val onNotify: (method: String, params: JsonObject) -> Unit,
     private val onExit: (code: Int, stderr: String) -> Unit,
+    private val trace: Trace = Trace(),
 ) {
     class Err(val code: Long, message: String) : Exception(message)
 
@@ -45,6 +46,7 @@ class JsonRpc(
         val errThread = thread(name = "$name-err", isDaemon = true) {
             try {
                 p.stderr!!.bufferedReader().forEachLine { l ->
+                    trace.add(Trace.Kind.ERR, l)
                     synchronized(err) {
                         err.append(l).append('\n')
                         if (err.length > 8000) err.delete(0, err.length - 8000)
@@ -71,6 +73,16 @@ class JsonRpc(
     }
 
     internal fun onLine(line: String) {
+        trace.add(Trace.Kind.IN, line)
+        // One message that cannot be dealt with must not be the last one that is read.
+        try {
+            take(line)
+        } catch (e: Exception) {
+            trace.add(Trace.Kind.NOTE, "Could not deal with the message above: $e")
+        }
+    }
+
+    private fun take(line: String) {
         val m = try {
             json.parseToJsonElement(line).jsonObject
         } catch (_: Exception) {
@@ -116,9 +128,11 @@ class JsonRpc(
             if (versioned) put("jsonrpc", "2.0")
             body()
         }
+        val line = o.toString()
+        trace.add(Trace.Kind.OUT, line)
         synchronized(lock) {
             try {
-                write(o.toString())
+                write(line)
             } catch (_: Exception) {
                 // The reader thread reports the exit.
             }

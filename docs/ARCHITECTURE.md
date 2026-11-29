@@ -91,6 +91,13 @@ the real file, otherwise a copy in `/pocketbolt/inbox/<chat>/`, deleted with the
 `content:` links are taken, and never ones from this app's own provider, so that no other
 app can make Pocketbolt hand an agent its private files.
 
+**Working can be looked into.** The row under a running chat opens to show thoughts, the
+running command and its output so far, the busiest programs and when the agent was last
+heard. Every engine keeps a `Trace` of the last messages in both directions, in memory
+only, for the Activity view, next to the agent's own log. An agent that says nothing for a
+minute, with no tool running, is pointed out. Stop that gets no reaction ends the process,
+and a message that cannot be dealt with is noted and skipped, never the last one read.
+
 **A turn that was cut off says so.** If Android kills the app mid-turn, the chat ends with a
 note and a Continue button.
 

@@ -11,7 +11,7 @@ object Briefing {
             You are running inside Pocketbolt, an app on the user's own Android phone (${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, arm64). The user reads you on a small screen: keep answers short.
 
             # Where you are
-            A real Ubuntu ${app.pocketbolt.guest.Rootfs.VERSION} userland, entered through proot, on Android's kernel. You appear to be root but are not: there is no real root, no systemd, no mounting, no docker, no network configuration, and low ports cannot be bound. apt, pip, npm and git work. System calls are slower than usual, so prefer one command over many small ones. Memory is tight.
+            A real Ubuntu ${app.pocketbolt.guest.Rootfs.VERSION} userland, entered through proot, on Android's kernel. You appear to be root but are not: there is no real root, no systemd, no mounting, no docker, no network configuration, and low ports cannot be bound. apt, pip, npm and git work. System calls are slower than usual, so prefer one command over many small ones. Memory is tight. Storage is slow to read and may hold hundreds of gigabytes: to find duplicates compare names and sizes first, and read or hash only files whose sizes match. Split work that takes more than a minute into steps, or print progress: the user sees what a running command prints, and silence looks like a fault.
             """.trimIndent(),
         )
         append("\n\n# The user's files\n")

@@ -22,7 +22,7 @@ import kotlinx.coroutines.delay
 /** Where each animation starts in the sheet drawn by art/build.py, and how long each frame stays. */
 enum class Mood(val first: Int, vararg val ms: Long) {
     IDLE(0, 700, 260, 700, 120, 420, 260, 700, 120),
-    WORK(8, 90, 90, 90, 90, 90, 90, 90, 90),
+    WORK(8, 170, 170, 170, 170, 170, 170, 170, 170),
     WAIT(16, 160, 160, 420, 160, 420, 300),
 }
 

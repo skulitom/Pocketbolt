@@ -152,6 +152,9 @@ sealed interface EngineEvent {
     data class AskGone(val id: String) : EngineEvent
 
     data class Notice(val text: String) : EngineEvent
+
+    /** The conversation that was to be resumed is gone. */
+    data object Lost : EngineEvent
     data class NeedsSignIn(val text: String) : EngineEvent
     data class TurnEnd(val error: String?, val seconds: Double) : EngineEvent
     data class Exited(val code: Int, val stderr: String) : EngineEvent

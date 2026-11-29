@@ -124,7 +124,7 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
             opts.model?.ifBlank { null }?.let { put("model", it) }
         }
         rpc.call(if (opts.resume == null) "thread/start" else "thread/resume", params) { r ->
-            r.onFailure { fail(it) }
+            r.onFailure { if (opts.resume != null && (it as? JsonRpc.Err)?.code != -1L) emit(EngineEvent.Lost) else fail(it) }
             r.onSuccess {
                 val id = it.o("thread").s("id").orEmpty()
                 emit(EngineEvent.Ready(id, it.s("model").orEmpty()))
@@ -230,8 +230,12 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
     }
 
     override fun interrupt() {
-        val t = thread ?: return
-        val u = turn ?: return
+        val t = thread
+        val u = turn
+        if (t == null || u == null) {
+            emit(EngineEvent.TurnEnd(null, 0.0))
+            return close()
+        }
         rpc.call("turn/interrupt", buildJsonObject { put("threadId", t); put("turnId", u) })
     }
 

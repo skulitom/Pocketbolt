@@ -125,7 +125,7 @@ private fun CopyButton(text: () -> String) {
 
 /** Long output, with the whole screen to itself. */
 @Composable
-fun FullText(title: String, text: String, onClose: () -> Unit) {
+fun FullText(title: String, text: String, fromEnd: Boolean = false, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val c = MaterialTheme.colorScheme
     var wrap by rememberSaveable { mutableStateOf(true) }
@@ -139,7 +139,7 @@ fun FullText(title: String, text: String, onClose: () -> Unit) {
                 IconBtn(Icons.share, "Share", c.onSurfaceVariant, 20) { shareText(ctx, text.takeLast(100_000)) }
             }
             val scroll = rememberScrollState()
-            LaunchedEffect(Unit) { scroll.scrollTo(scroll.maxValue) }
+            LaunchedEffect(Unit) { if (fromEnd) scroll.scrollTo(scroll.maxValue) }
             SelectionContainer(Modifier.weight(1f)) {
                 Text(
                     text, Modifier.fillMaxSize().verticalScroll(scroll).then(if (wrap) Modifier else Modifier.horizontalScroll(rememberScrollState())).padding(16.dp),
@@ -192,8 +192,9 @@ fun Code(text: String, maxHeight: Int = 360, command: Boolean = false) {
 private fun More(scroll: ScrollState) {
     if (scroll.maxValue in 1..<Int.MAX_VALUE) {
         Text(
-            if (scroll.value < scroll.maxValue) "There is more below: scroll to read all of it." else "End.",
-            Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            if (scroll.value < scroll.maxValue) "There is more below: scroll to read all of it." else "That is the end of it.",
+            Modifier.padding(start = 12.dp, end = 12.dp, bottom = 8.dp), style = MaterialTheme.typography.bodySmall,
+            color = if (scroll.value < scroll.maxValue) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -241,6 +242,8 @@ fun RunCard(id: String, showCommand: Boolean = true) {
 private fun Proposal(r: Run) {
     val state = LocalContext.current.appState
     var editing by rememberSaveable(r.id) { mutableStateOf(false) }
+    var full by remember { mutableStateOf(false) }
+    if (full) FullText("Command", remember(r.command) { visible(r.command) }) { full = false }
     var text by rememberSaveable(r.id) { mutableStateOf(r.command) }
     if (editing) {
         BasicTextField(
@@ -257,6 +260,7 @@ private fun Proposal(r: Run) {
         SmallButton("Run", filled = true, icon = Icons.play) { state.runs.start(r.id, if (editing) text else null) }
         SmallButton(if (editing) "Undo edit" else "Edit") { if (editing) text = r.command; editing = !editing }
         SmallButton("Skip") { state.runs.dismiss(r.id) }
+        if (!editing && (r.command.length > 600 || r.command.lines().size > 14)) IconBtn(Icons.fullscreen, "Read the whole command", MaterialTheme.colorScheme.onSurfaceVariant, 20) { full = true }
     }
 }
 
@@ -269,7 +273,13 @@ private fun Ran(r: Run, showCommand: Boolean) {
     if (showCommand) Column(Modifier.clickable { open = !open }) { Code(r.command, 160, command = true) }
     else if (r.state == RunState.RUNNING && tail.isEmpty()) Text("Starting", Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
     if (r.state == RunState.DISMISSED) {
-        Text("Not run", Modifier.padding(start = 12.dp, bottom = 10.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Not run", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            SmallButton("Offer again") {
+                state.runs.reoffer(r.id)
+                state.chats.firstOrNull { it.meta.id == r.session }?.reoffered(r.id)
+            }
+        }
         return
     }
     if (open && tail.isNotEmpty()) Output(tail)
@@ -283,7 +293,7 @@ private fun Ran(r: Run, showCommand: Boolean) {
             SmallButton("Stop") { state.runs.stop(r.id) }
         } else {
             var full by remember { mutableStateOf(false) }
-            if (full) FullText(r.command.lineSequence().first(), remember(r.id) { state.runs.log(r.id).takeIf { it.exists() }?.readText()?.takeLast(200_000).orEmpty() }) { full = false }
+            if (full) FullText(r.command.lineSequence().first(), remember(r.id) { state.runs.log(r.id).takeIf { it.exists() }?.readText()?.takeLast(200_000).orEmpty() }, fromEnd = true) { full = false }
             val ok = r.state == RunState.EXITED && r.exit == 0
             val label = when (r.state) {
                 RunState.EXITED -> if (ok) "Done" else "Failed with exit code ${r.exit}"

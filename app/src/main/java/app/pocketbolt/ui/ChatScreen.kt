@@ -231,6 +231,9 @@ private fun ItemView(chat: Chat, item: Item) {
                     color = c.onPrimaryContainer, style = MaterialTheme.typography.bodyLarge,
                 )
             }
+            if (!chat.busy && chat.meta.pending.any { it.isNotBlank() && it.startsWith(item.text) } && chat.items.lastOrNull { it !is Item.Note } === item) {
+                Text("Not confirmed as received. It goes along with your next message.", style = MaterialTheme.typography.bodySmall, color = c.secondary)
+            }
         }
         is Item.Text -> Markdown(chat, item.key, item.text)
         is Item.Tool -> ToolCard(item)

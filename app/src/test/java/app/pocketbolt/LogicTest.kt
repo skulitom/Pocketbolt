@@ -372,3 +372,34 @@ class UxTest {
         assertFalse(f.meta.running || f.meta.unread)
     }
 }
+
+class ContextTest {
+    private fun user(t: String) = app.pocketbolt.chat.Item.User(t)
+    private fun said(t: String) = app.pocketbolt.chat.Item.Text(t, t)
+
+    @Test fun aPlainMessageIsLeftAlone() = assertEquals("hi", app.pocketbolt.chat.Context.compose("", emptyList(), "hi"))
+
+    /** What happened: the first message never arrived, and "Let's try again" was all the agent got. */
+    @Test fun aMessageThatDidNotArriveGoesAlong() {
+        val t = app.pocketbolt.chat.Context.compose("", listOf("Find duplicate audiobooks"), "Let's try again")
+        assertTrue("Find duplicate audiobooks" in t && t.endsWith("Let's try again") && "may not have reached you" in t)
+        assertTrue(t.indexOf("Find duplicate") < t.indexOf("Let's try again"))
+    }
+
+    @Test fun aNewConversationIsToldTheOld() {
+        val items = listOf(user("one"), said("two"), app.pocketbolt.chat.Item.Text("k", "secret thoughts", thinking = true), user("three"))
+        val r = app.pocketbolt.chat.Context.recap(items, 1)
+        assertEquals("User: one\n\nYou: two", r)
+        val t = app.pocketbolt.chat.Context.compose(r, emptyList(), "three")
+        assertTrue("<earlier>" in t && t.endsWith("three"))
+    }
+
+    @Test fun aLoneMessageNeedsNoRecap() = assertEquals("", app.pocketbolt.chat.Context.recap(listOf(user("one"), user("two")), 1))
+
+    @Test fun recapsStayShortAndKeepTheEnd() {
+        val items = (1..400).flatMap { listOf(user("question $it " + "x".repeat(200)), said("answer $it " + "y".repeat(5000))) }
+        val r = app.pocketbolt.chat.Context.recap(items, 0)
+        assertTrue(r.length <= app.pocketbolt.chat.Context.RECAP_CHARS + 2000)
+        assertTrue("answer 400" in r && "question 1 " !in r && r.startsWith("[earlier messages left out]"))
+    }
+}

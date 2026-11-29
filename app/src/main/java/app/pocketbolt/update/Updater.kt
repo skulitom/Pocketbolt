@@ -211,7 +211,14 @@ class Updater(private val state: AppState) {
     private fun signers(p: PackageInfo): Set<String> =
         p.signingInfo?.apkContentsSigners.orEmpty().map { it.toCharsString() }.toSet()
 
-    private val idle get() = !state.runs.running && state.setupStep.isEmpty() && state.chats.none { it.busy } && state.agents.none { it.login.running }
+    /** What an update would cut off right now, in words; empty if nothing. */
+    val inTheWay: String
+        get() = listOfNotNull(
+            state.chats.filter { it.busy }.takeIf { it.isNotEmpty() }?.joinToString(", ") { state.agent(it.meta.engine).spec.label + " in \u201c" + it.meta.title + "\u201d" },
+            if (state.runs.running) "a command" else null,
+        ).joinToString(" and ")
+
+    private val idle get() = !state.runs.running && state.setupStep.isEmpty() && state.chats.none { it.busy && !it.stuck } && state.agents.none { it.login.running }
 
     /** [asked]: the person pressed the button. Otherwise it waits for a quiet moment. */
     suspend fun install(asked: Boolean) = lock.withLock {
@@ -220,9 +227,10 @@ class Updater(private val state: AppState) {
         refresh()
         if (!allowed) return@withLock
         if (!asked && (!auto || !idle || state.phone.onScreen || prefs.getString("updateDeclined", "") == version)) return@withLock
-        if (asked && !idle) {
-            status = "Something is running. Stop it first, or wait for it to end."
-            return@withLock
+        if (asked) withContext(Dispatchers.Main) {
+            // The person has been told what this ends.
+            state.chats.filter { it.busy }.forEach { it.sleep() }
+            state.runs.all.value.values.filter { !it.over && it.started > 0 }.forEach { state.runs.stop(it.id) }
         }
         status = "Installing $version"
         try {

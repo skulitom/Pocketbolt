@@ -80,7 +80,6 @@ class Runs(private val guest: Guest, private val scope: CoroutineScope) {
         _all.value = found.sortedBy { it.created }.associate { r ->
             val fixed = when (r.state) {
                 RunState.RUNNING -> r.copy(state = RunState.LOST, ended = r.started).also(::save)
-                RunState.PROPOSED -> r.copy(state = RunState.DISMISSED).also(::save)
                 else -> r
             }
             r.id to fixed
@@ -239,6 +238,12 @@ class Runs(private val guest: Guest, private val scope: CoroutineScope) {
     fun dismiss(id: String) {
         val r = this[id] ?: return
         if (r.state == RunState.PROPOSED) put(r.copy(state = RunState.DISMISSED))
+    }
+
+    /** A command that was passed over can be had again. Nothing runs until Run is pressed. */
+    fun reoffer(id: String) {
+        val r = this[id] ?: return
+        if (r.state == RunState.DISMISSED) put(r.copy(state = RunState.PROPOSED))
     }
 
     val running: Boolean get() = live.isNotEmpty()

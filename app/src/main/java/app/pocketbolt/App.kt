@@ -34,8 +34,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -395,16 +398,25 @@ class AppState(val app: Application) : BridgeHost {
         if (command.isBlank()) return "command is empty" to true
         val target = if (args.s("target") == "android") Target.ANDROID else Target.LINUX
         val wait = Mcp.intArg(args, "wait_seconds", 600).coerceIn(1, 3300)
-        val (chat, run) = withContext(Dispatchers.Main) {
+        val (chat, run, left) = withContext(Dispatchers.Main) {
             val c = chats.firstOrNull { it.meta.id == session } ?: return@withContext null
             val cwd = args.s("cwd") ?: if (target == Target.LINUX) c.meta.cwd else "/sdcard"
             val r = runs.propose(command, target, cwd, args.s("why").orEmpty(), session, byAgent = true)
-            c.offer(r)
+            val left = c.offer(r)
             if (!phone.onScreen) Notify.run(app, c, r) else if (!looksAt(c)) c.markUnread()
-            c to r
+            Triple(c, r, left)
         } ?: return "That chat no longer exists." to true
 
-        val decided = runs.await(run.id) { it.state != RunState.PROPOSED }
+        val decided = coroutineScope {
+            val decision = async { runs.await(run.id) { it.state != RunState.PROPOSED } }
+            select<Run?> {
+                decision.onAwait { it }
+                left.onAwait { null }
+            }.also { decision.cancel() }
+        } ?: return (
+            "The user has not decided: they wrote a message instead, or stopped. The command stays on offer with its Run button, " +
+                "and you will be told if they run it. Answer them first; do not offer it again unless it has to change or they ask."
+            ) to false
         if (decided.state == RunState.DISMISSED) {
             withContext(Dispatchers.Main) { chat.handedOver(run.id) }
             return "The user did not run it." to false

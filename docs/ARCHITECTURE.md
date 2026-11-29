@@ -46,7 +46,9 @@ the same `Run` and the same log file. Output is cleaned once (`runs/Cleaner.kt`:
 escape sequences dropped, carriage returns applied), then shown and logged.
 
 **How the agent hears about a run:**
-1. `suggest_command` is waiting for it: the result is the tool result.
+1. `suggest_command` is waiting for it: the result is the tool result. If the person writes
+   something instead of deciding, the call returns so that the agent can answer, and the
+   command stays on offer; what becomes of it later arrives as in 2.
 2. Otherwise, with "Send results to the agent" on, it arrives as a message when the
    command ends, or when the current turn does.
 3. With that off, it is attached to the person's next message.
@@ -97,6 +99,12 @@ heard. Every engine keeps a `Trace` of the last messages in both directions, in 
 only, for the Activity view, next to the agent's own log. An agent that says nothing for a
 minute, with no tool running, is pointed out. Stop that gets no reaction ends the process,
 and a message that cannot be dealt with is noted and skipped, never the last one read.
+
+**The chat and the agent's conversation are two things.** `chat/Context.kt` keeps them
+together. A message counts as received only when the agent does something after it; until
+then it is `pending`, is marked as such once nothing runs, and goes along with the next one.
+A conversation that had to be started anew is given the chat so far. An agent that does not
+open a conversation in 90 seconds is restarted once with the message, then reported.
 
 **A turn that was cut off says so.** If Android kills the app mid-turn, the chat ends with a
 note and a Continue button.

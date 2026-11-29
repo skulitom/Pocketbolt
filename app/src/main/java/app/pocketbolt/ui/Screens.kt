@@ -277,9 +277,17 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modif
             Toggle("Account connectors", "Such as Gmail, Drive and Calendar. They cost a lot of context, and put your mail within reach of an agent that reads files here", state.connectors, state::putConnectors)
         }
         val up = state.updater
+        var confirm by remember { mutableStateOf("") }
+        if (confirm.isNotEmpty()) AlertDialog(
+            { confirm = "" },
+            title = { Text("Stop and update?") },
+            text = { Text("Still running: $confirm. Updating stops it. Chats are kept, and can be continued afterwards.") },
+            confirmButton = { TextButton({ confirm = ""; scope.launch { up.updateNow() } }) { Text("Stop and update") } },
+            dismissButton = { TextButton({ confirm = "" }) { Text("Not now") } },
+        )
         Section("Pocketbolt ${BuildConfig.VERSION_NAME}") {
             Setting("Updates", up.status.ifEmpty { "From github.com/${BuildConfig.REPO}" }) {
-                if (up.ready != null && up.allowed) SmallButton("Update now", filled = true) { scope.launch { up.updateNow() } }
+                if (up.ready != null && up.allowed) SmallButton("Update now", filled = true) { if (up.inTheWay.isEmpty()) scope.launch { up.updateNow() } else confirm = up.inTheWay }
                 else if (!up.allowed) SmallButton("Allow") { open(unknownApps(ctx.packageName)) }
                 else SmallButton("Check") { scope.launch { up.check() } }
             }

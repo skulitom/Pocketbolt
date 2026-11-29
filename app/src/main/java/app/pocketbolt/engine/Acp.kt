@@ -154,7 +154,7 @@ class AcpEngine(
         replaying = method == "session/load"
         rpc.call(method, params) { r ->
             replaying = false
-            r.onFailure(::fail)
+            r.onFailure { if (old != null && (it as? JsonRpc.Err)?.code.let { c -> c != -32000L && c != -1L }) emit(EngineEvent.Lost) else fail(it) }
             r.onSuccess { ok ->
                 val id = ok.s("sessionId") ?: old.orEmpty()
                 val models = AcpMap.models(ok)
@@ -232,7 +232,12 @@ class AcpEngine(
     }
 
     override fun interrupt() {
-        val s = synchronized(lock) { queued.clear(); session } ?: return
+        val s = synchronized(lock) { queued.clear(); session }
+        // Nothing has been sent to the model yet, so there is nothing to cancel: end it.
+        if (s == null || !ready) {
+            emit(EngineEvent.TurnEnd(null, 0.0))
+            return close()
+        }
         rpc.notify("session/cancel", buildJsonObject { put("sessionId", s) })
         // The protocol requires pending permission requests to be answered when cancelling.
         for ((k, v) in asks.toMap()) {
@@ -286,7 +291,7 @@ class AcpMap {
         "tool_call" -> {
             key = null
             val id = u.s("toolCallId").orEmpty()
-            val title = u.s("title")?.ifBlank { null } ?: u.s("kind").orEmpty()
+            val title = ourTitle(u.s("name")) ?: u.s("title")?.ifBlank { null } ?: u.s("kind").orEmpty()
             titles[id] = title
             listOf(EngineEvent.ToolStart(id, name(u), title, detail(u))) + end(u)
         }
@@ -319,6 +324,12 @@ class AcpMap {
             return if (sofar.isEmpty()) emptyList() else listOf(EngineEvent.ToolOutput(u.s("toolCallId").orEmpty(), sofar))
         }
         return listOf(EngineEvent.ToolEnd(u.s("toolCallId").orEmpty(), detail(u).ifEmpty { raw(u["rawOutput"]) }, status == "failed"))
+    }
+
+    private fun ourTitle(name: String?) = when (name) {
+        "mcp_pocketbolt_list_runs" -> "Look at recent commands"
+        "mcp_pocketbolt_read_run" -> "Read a command's output"
+        else -> null
     }
 
     private fun name(u: JsonObject) = if (u.s("name") == "mcp_pocketbolt_suggest_command") "mcp__pocketbolt__suggest_command" else when (u.s("kind")) {

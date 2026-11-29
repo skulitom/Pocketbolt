@@ -18,8 +18,10 @@ import app.pocketbolt.guest.Guest
 import app.pocketbolt.runs.Run
 import app.pocketbolt.runs.RunState
 import app.pocketbolt.runs.Runs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -96,6 +98,8 @@ data class ChatMeta(
     val running: Boolean = false,
     /** Something happened that the person has not seen. */
     val unread: Boolean = false,
+    /** Sent, but nothing the agent did since shows that it arrived. */
+    val pending: List<String> = emptyList(),
 )
 
 @Serializable
@@ -187,11 +191,11 @@ class Chat(
     }
 
     fun send(text: String, files: List<Attachment> = emptyList()) {
-        // Talking instead of pressing Run is an answer too: let a waiting suggest_command return.
-        for (id in waiting.toList()) runs.dismiss(id)
+        leaveOnOffer()
         for (a in items.filterIsInstance<Item.Ask>().filter { it.answer.isEmpty() }) {
             answer(a, Answer.Deny("The user replied instead: $text"), "Replied instead")
         }
+        retried = false
         items += Item.User(text, files)
         if (meta.title.isEmpty()) meta = meta.copy(title = text.lineSequence().first().ifBlank { files.firstOrNull()?.name.orEmpty() }.take(60))
         deliver(withFiles(text, files))
@@ -201,7 +205,13 @@ class Chat(
     fun resume(note: Item.Note) {
         val at = items.indexOf(note)
         if (at >= 0) items[at] = note.copy(resume = false)
-        send("Continue where you left off.")
+        val last = items.lastOrNull { it !is Item.Note } as? Item.User
+        // Nothing came of the last message: that is what to continue with.
+        if (last != null && meta.pending.isNotEmpty()) {
+            retried = false
+            meta = meta.copy(pending = meta.pending - withFiles(last.text, last.files))
+            deliver(withFiles(last.text, last.files))
+        } else send("Continue where you left off.")
     }
 
     private fun deliver(text: String) {
@@ -211,7 +221,11 @@ class Chat(
         busy = true
         meta = meta.copy(running = true, unread = false)
         idle?.cancel()
-        val full = if (news.isEmpty()) text else if (text.isEmpty()) news else "$news\n\n$text"
+        val own = if (news.isEmpty()) text else if (text.isEmpty()) news else "$news\n\n$text"
+        // The agent has nothing of this chat yet, or not any more: tell it.
+        val fresh = engine == null && meta.conversation == null
+        val full = Context.compose(if (fresh) Context.recap(items, sentSince()) else "", if (engine == null) meta.pending else emptyList(), own)
+        meta = meta.copy(pending = (meta.pending + text).filter { it.isNotBlank() }.distinct().takeLast(8))
         try {
             ensure().send(full)
         } catch (e: Exception) {
@@ -221,6 +235,16 @@ class Chat(
         changed()
     }
 
+    /** How many items at the end of the chat are messages that go along in full, and notes between them. */
+    private fun sentSince() = items.asReversed().takeWhile { it is Item.User || it is Item.Note }.size
+
+    /** A turn that ended without an error, after something came of it. */
+    private fun answeredSomething() = items.lastOrNull { it !is Item.Note } !is Item.User
+
+    private fun arrived() {
+        if (meta.pending.isNotEmpty()) meta = meta.copy(pending = emptyList())
+    }
+
     private fun ensure(): Engine {
         engine?.let { return it }
         val e = Engines[meta.engine].create(
@@ -228,17 +252,46 @@ class Chat(
             LaunchOptions(meta.id, meta.conversation, meta.cwd, meta.model, meta.effort, meta.mode, briefing(), connectors()),
         )
         engine = e
+        opened = false
         trace = e.trace
         phase = "Starting " + Engines[meta.engine].label
         // Subscribed before start(): the flow replays nothing.
         feed = scope.launch(Dispatchers.Main.immediate, CoroutineStart.UNDISPATCHED) { e.events.collect { if (engine === e) onEvent(it) } }
         e.start()
+        // An agent that cannot open a conversation never gets the message. Try once more, then say so.
+        scope.launch(Dispatchers.Main) {
+            delay(OPEN_MS)
+            if (engine !== e || opened || !busy) return@launch
+            val label = Engines[meta.engine].label
+            trace?.add(Trace.Kind.NOTE, "No conversation after ${OPEN_MS / 1000} s, while: $phase")
+            if (retried) {
+                val why = "$label did not open a conversation within ${OPEN_MS / 1000} seconds, twice ($phase). Your message was not sent. Activity, in this chat's menu, has its log."
+                sleep()
+                items += Item.Note(why, error = true)
+                changed()
+                onTurnEnd(this@Chat, why)
+            } else {
+                retried = true
+                restart()
+            }
+        }
         return e
     }
+
+    /** The agent has a conversation to put the message into. */
+    private var opened = false
+
+    /** Opening has been tried again for this message. */
+    private var retried = false
+
+    /** Nothing heard for so long, with nothing of its own running, that it counts as given up. */
+    val stuck: Boolean
+        get() = busy && !waitsForPerson && System.currentTimeMillis() - (trace?.heard ?: since) > STUCK_MS && items.none { it is Item.Tool && !it.done }
 
     private fun onEvent(e: EngineEvent) {
         // Some agents go on by themselves after a turn, when a task in the background ends.
         if (!busy && idle?.isActive == true) sleepLater()
+        if (e is EngineEvent.TextDelta || e is EngineEvent.TextDone || e is EngineEvent.ToolStart || e is EngineEvent.Ask || (e is EngineEvent.TurnEnd && e.error == null && answeredSomething())) arrived()
         when (e) {
             is EngineEvent.Up -> up = true
             is EngineEvent.Status -> {
@@ -250,6 +303,8 @@ class Chat(
                 return
             }
             is EngineEvent.Ready -> {
+                opened = true
+                retried = false
                 model = e.model
                 if (e.conversation.isNotEmpty()) meta = meta.copy(conversation = e.conversation)
             }
@@ -304,12 +359,24 @@ class Chat(
                     onTurnEnd(this, e.error)
                 }
             }
+            is EngineEvent.Lost -> {
+                // The agent does not know this conversation any more. Start another, with what was said.
+                val last = meta.pending.lastOrNull()
+                sleep()
+                meta = meta.copy(conversation = null)
+                if (last != null) {
+                    meta = meta.copy(pending = meta.pending - last)
+                    deliver(last)
+                }
+                return
+            }
             is EngineEvent.Exited -> {
                 val unexpected = busy
                 engine = null
                 up = false
                 feed?.cancel()
                 feed = null
+                leaveOnOffer()
                 waiting.clear()
                 busy = false
                 meta = meta.copy(running = false)
@@ -350,8 +417,11 @@ class Chat(
 
     /** Asks the agent to stop. One that does not react within seconds is ended: Stop has to mean stop. */
     fun interrupt() {
-        for (id in waiting.toList()) runs.dismiss(id)
+        leaveOnOffer()
         val e = engine ?: return
+        // Asked a second time: no more waiting.
+        if (System.currentTimeMillis() - askedToStop < STOP_MS) return sleep().also { changed() }
+        askedToStop = System.currentTimeMillis()
         e.interrupt()
         scope.launch(Dispatchers.Main) {
             delay(STOP_MS)
@@ -364,6 +434,8 @@ class Chat(
         }
     }
 
+    private var askedToStop = 0L
+
     /** Ends a process that seems stuck, starts a new one, and picks the work up again. */
     fun restart() {
         val last = items.indexOfLast { it is Item.User }
@@ -371,8 +443,11 @@ class Chat(
         val nothingYet = items.drop(last + 1).none { it is Item.Tool || it is Item.Text || it is Item.RunCard || it is Item.Ask }
         sleep()
         items += Item.Note("${Engines[meta.engine].label} was restarted.")
-        // It may never have got the message; if it did something with it, it carries on from there.
-        deliver(if (nothingYet) withFiles(user.text, user.files) else "Continue where you left off.")
+        // It may never have got the message: then that is what is pending, and goes again. Otherwise it carries on.
+        if (nothingYet) {
+            meta = meta.copy(pending = meta.pending - withFiles(user.text, user.files))
+            deliver(withFiles(user.text, user.files))
+        } else deliver("Continue where you left off.")
     }
 
     private fun withFiles(text: String, files: List<Attachment>) =
@@ -400,6 +475,7 @@ class Chat(
         up = false
         feed?.cancel()
         feed = null
+        leaveOnOffer()
         waiting.clear()
         e.close()
         if (busy) {
@@ -432,16 +508,36 @@ class Chat(
         changed()
     }
 
-    /** From the suggest_command tool. */
-    fun offer(run: Run) {
+    /** From the suggest_command tool, which waits for a decision, or for what this returns: nobody is going to decide now. */
+    fun offer(run: Run): Deferred<Unit> {
         waiting += run.id
         items += Item.RunCard(run.id)
         changed()
+        return CompletableDeferred<Unit>().also { left[run.id] = it }
+    }
+
+    private val left = HashMap<String, CompletableDeferred<Unit>>()
+
+    /**
+     * The person writes something, or stops the turn, instead of deciding. The agent gets its answer, so that
+     * it can listen; the command stays where it is, to be run once the person has what they wanted to know.
+     */
+    private fun leaveOnOffer() {
+        for (id in waiting.filter { runs[it]?.state == RunState.PROPOSED }) {
+            waiting -= id
+            left.remove(id)?.complete(Unit)
+        }
+    }
+
+    /** Offered again after all: what becomes of it is news. */
+    fun reoffered(id: String) {
+        delivered -= id
     }
 
     fun handedOver(id: String) {
         delivered += id
         waiting -= id
+        left -= id
     }
 
     /** The tool stopped waiting while the command still runs; its end will be reported like any other. */
@@ -473,5 +569,7 @@ class Chat(
         const val MAX_KEPT = 20_000
         const val IDLE_MS = 4 * 60_000L
         const val STOP_MS = 7_000L
+        const val OPEN_MS = 90_000L
+        const val STUCK_MS = 10 * 60_000L
     }
 }

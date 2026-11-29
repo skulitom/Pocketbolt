@@ -66,21 +66,21 @@ def bolt_ops(eyes='open', mouth='smile', look=0):
     lx, rx = 13 + look, 19 + look
     if eyes == 'open':
         for x in (lx, rx):
-            ops += [{'op': 'rect', 'x': x, 'y': 11, 'w': 2, 'h': 3, 'color': 'e'}, {'op': 'pixel', 'x': x, 'y': 11, 'color': 'w'}]
+            ops += [{'op': 'rect', 'x': x, 'y': 10, 'w': 2, 'h': 3, 'color': 'e'}, {'op': 'pixel', 'x': x, 'y': 10, 'color': 'w'}]
     elif eyes == 'shut':
         for x in (lx, rx):
-            ops.append({'op': 'rect', 'x': x, 'y': 13, 'w': 2, 'h': 1, 'color': 'e'})
+            ops.append({'op': 'rect', 'x': x, 'y': 12, 'w': 2, 'h': 1, 'color': 'e'})
     elif eyes == 'glad':  # ^ ^
         for x in (lx, rx):
-            ops += [{'op': 'pixel', 'x': x - 1, 'y': 13, 'color': 'e'}, {'op': 'rect', 'x': x, 'y': 12, 'w': 1, 'h': 1, 'color': 'e'},
-                    {'op': 'pixel', 'x': x + 1, 'y': 12, 'color': 'e'}, {'op': 'pixel', 'x': x + 2, 'y': 13, 'color': 'e'}]
-    ops += [{'op': 'pixel', 'x': lx - 2, 'y': 14, 'color': 'r'}, {'op': 'pixel', 'x': rx + 2, 'y': 14, 'color': 'r'}]
+            ops += [{'op': 'pixel', 'x': x - 1, 'y': 12, 'color': 'e'}, {'op': 'pixel', 'x': x, 'y': 11, 'color': 'e'},
+                    {'op': 'pixel', 'x': x + 1, 'y': 11, 'color': 'e'}, {'op': 'pixel', 'x': x + 2, 'y': 12, 'color': 'e'}]
+    ops += [{'op': 'pixel', 'x': lx - 2, 'y': 13, 'color': 'r'}, {'op': 'pixel', 'x': rx + 2, 'y': 13, 'color': 'r'}]
     mx = 16 + look
     if mouth == 'smile':
-        ops += [{'op': 'pixel', 'x': mx - 1, 'y': 15, 'color': 'e'}, {'op': 'rect', 'x': mx, 'y': 16, 'w': 2, 'h': 1, 'color': 'e'},
-                {'op': 'pixel', 'x': mx + 2, 'y': 15, 'color': 'e'}]
+        ops += [{'op': 'pixel', 'x': mx - 1, 'y': 14, 'color': 'e'}, {'op': 'rect', 'x': mx, 'y': 15, 'w': 2, 'h': 1, 'color': 'e'},
+                {'op': 'pixel', 'x': mx + 2, 'y': 14, 'color': 'e'}]
     elif mouth == 'open':
-        ops += [{'op': 'rect', 'x': mx - 1, 'y': 15, 'w': 4, 'h': 1, 'color': 'e'}, {'op': 'rect', 'x': mx, 'y': 16, 'w': 2, 'h': 1, 'color': 'r'}]
+        ops += [{'op': 'rect', 'x': mx - 1, 'y': 14, 'w': 4, 'h': 1, 'color': 'e'}, {'op': 'rect', 'x': mx, 'y': 15, 'w': 2, 'h': 1, 'color': 'r'}]
     ops.append({'op': 'outline', 'color': 'k', 'diagonal': False})
     return ops
 
@@ -103,9 +103,9 @@ def pocket_rows():
         row[n] = row[PW - n - 1] = 'k'
         rows.append(row)
     for x in range(PW):
-        rows[0][x] = 'k'
         if 0 < x < PW - 1:
-            rows[1][x] = 's'
+            rows[0][x] = 's'
+            rows[1][x] = 'g'
             rows[4][x] = 'G' if x < PW - 2 else 'D'
     rows[3][PW - 3] = rows[2][PW - 3] = 'G'
     for x in range(3, PW - 4):  # stitches: hem and sides
@@ -132,7 +132,7 @@ POCKET = pocket_rows()
 
 def mascot(dy=0, dx=0, sparks=(), alert=False, **face):
     layers = [
-        {'name': 'inside', 'ops': [{'op': 'rect', 'x': 5, 'y': TOP + 17, 'w': 22, 'h': 4, 'color': 'i'}]},
+        {'name': 'inside', 'ops': [{'op': 'rect', 'x': 5, 'y': TOP + 16, 'w': 22, 'h': 4, 'color': 'i'}]},
         {'name': 'bolt', 'x': dx, 'y': TOP + dy, 'ops': bolt_ops(**face)},
         {'name': 'pocket', 'ops': [{'op': 'grid', 'x': 4, 'y': TOP + 18, 'rows': POCKET}]},
     ]

@@ -22,12 +22,20 @@ interface is wrong and should be fixed rather than worked around.
 Stdio MCP and plain files were chosen because every CLI supports both. Set the
 agent's MCP tool timeout high: `suggest_command` waits for a person.
 
+If the CLI can say what is left of its plan, implement `EngineSpec.limits` (asks a process of its
+own) and, where a running one can be asked, `Engine.askLimits`. The rest (screens, widget,
+warnings) follows. Without them the agent simply shows no usage.
+
 ## Claude Code (done, `engine/Claude.kt`)
 
 `claude -p --input-format stream-json --output-format stream-json`, both directions
 on pipes. Permission prompts arrive as `control_request` / `can_use_tool`, but only
 with `--permission-prompt-tool stdio`; with `--permission-prompts host` alone they
 are denied without being asked (checked on 2.1.332).
+
+Usage: the control request `get_usage` with `skip_behaviors` (no scan of transcripts), and
+`detached` in a chat, so that nothing waits for it. Marked experimental by its makers. Percentages
+there, but shares in `rate_limit_event`, which comes along with answers.
 
 ## Codex (done, `engine/Codex.kt`)
 
@@ -40,6 +48,8 @@ are denied without being asked (checked on 2.1.332).
 - Two sign-ins: the browser one, whose page has to reach a server on the phone's own
   localhost, and `codex login --device-auth`, which only needs a code typed into a
   page. The second is the one that survives switching apps.
+- Usage: `account/rateLimits/read` (all requests may be written at once, before the first answer),
+  and `account/rateLimits/updated`, which mentions only what changed.
 - A static musl arm64 binary; the release also carries `rg` and `zsh`.
 
 ## Antigravity CLI (done, `engine/Acp.kt`; it replaced Gemini CLI)
@@ -54,6 +64,8 @@ are denied without being asked (checked on 2.1.332).
   the guest has no keyring. Sign out with the ACP `logout` request.
 - A prompt sent while a turn runs steers it, so messages are not held back. Its own log
   is `~/.gemini/antigravity-cli/log/acp-*.log`.
+- Usage: `agy -p /usage --output-format json`, answered without a model and without a conversation.
+  ACP has no request for it. With its input left open it waits; with it closed it answers in seconds.
 - Reported elsewhere to crash on phones with a 39-bit address space. 1.5.20 runs
   unpatched on one (POCO C65) under proot.
 

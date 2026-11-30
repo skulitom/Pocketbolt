@@ -57,6 +57,8 @@ object Icons {
     val slash = line("M14.5 5l-5 14", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", width = 1.8f)
     val fullscreen = line("M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4", width = 1.8f)
     val wrap = line("M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15.5 15.5L13 18l2.5 2.5M4 18h5", width = 1.8f)
+    val gauge = line("M4.5 17.5a8.5 8.5 0 1 1 15 0M12 14.5l4-5", width = 1.8f)
+    val refresh = line("M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5", width = 1.8f)
     val bolt = solid("M14 2L5.5 13H11l-1.5 9L18.5 10H13l2-8z")
 }
 

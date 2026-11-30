@@ -66,6 +66,7 @@ internal val APP_COMMANDS = listOf(
     SlashCommand("model", "Choose the model", "[name]"),
     SlashCommand("effort", "Choose how hard it thinks", "[level]"),
     SlashCommand("mode", "Choose how much it does on its own"),
+    SlashCommand("usage", "See what is left of your plans"),
     SlashCommand("commands", "Run a command yourself"),
     SlashCommand("rename", "Rename this chat", "[title]"),
     SlashCommand("stop", "Stop the current turn"),
@@ -167,6 +168,7 @@ fun Composer(state: AppState, chat: Chat, go: (Screen) -> Unit, openChats: () ->
             }
             "effort" -> if (arg.isEmpty()) menu = "model" else chat.setModel(chat.meta.model, arg.lowercase())
             "mode" -> menu = "mode"
+            "usage" -> go(Screen.USAGE)
             "commands" -> go(Screen.COMMANDS)
             "rename" -> if (arg.isNotEmpty()) chat.rename(arg) else menu = "rename"
             "stop" -> chat.interrupt()

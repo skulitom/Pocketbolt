@@ -25,6 +25,10 @@ object Notify {
     const val WORK = "work"
     private const val ALERT = "alert"
     private const val DONE = "done"
+    private const val LEFT = "usage"
+
+    /** Opens the page about usage, in place of a chat. */
+    const val USAGE = "usage"
     private var next = 100
 
     fun channels(ctx: Context) {
@@ -32,6 +36,7 @@ object Notify {
         nm.createNotificationChannel(NotificationChannel(WORK, "Working", NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(ALERT, "Needs you", NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(DONE, "Finished", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(LEFT, "Usage left", NotificationManager.IMPORTANCE_LOW))
     }
 
     /** Opens the app, at a chat if one is named. */
@@ -105,23 +110,38 @@ object Notify {
     /** Without a sound: nice to know, nothing to do. */
     fun quiet(ctx: Context, text: String) = post(ctx, 3, "Pocketbolt", text, WORK)
 
+    /** Little is left of a limit. One for each, so that a later one replaces it. */
+    fun usageLow(ctx: Context, limit: String, title: String, text: String) = post(ctx, lowId(limit), title, text, DONE, open(ctx, USAGE))
+
+    fun noUsageLow(ctx: Context, limit: String) = ctx.getSystemService(NotificationManager::class.java).cancel(lowId(limit))
+
+    private fun lowId(limit: String) = 3_000_000 + (limit.hashCode() and 0xFFFFF)
+
+    /** Stays, and says what is left of each plan. [line] is what it says folded. */
+    fun usage(ctx: Context, title: String, line: String, text: String) = post(ctx, 5, title, text, LEFT, open(ctx, USAGE), stays = true, line = line)
+
+    fun noUsage(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).cancel(5)
+
     /** Android's own install question, which an app that is not on screen may only ask through a notification. */
     fun install(ctx: Context, title: String, text: String, confirm: Intent?) =
         post(ctx, 4, title, text, ALERT, confirm?.let { PendingIntent.getActivity(ctx, 4, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) } ?: open(ctx))
 
     private fun post(
         ctx: Context, id: Int, title: String, text: String, channel: String = ALERT, open: PendingIntent = open(ctx),
-        actions: List<Notification.Action> = emptyList(),
+        actions: List<Notification.Action> = emptyList(), stays: Boolean = false, line: String = text.lineSequence().firstOrNull().orEmpty(),
     ) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         channels(ctx)
         val n = Notification.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(title)
-            .setContentText(text.lineSequence().firstOrNull().orEmpty())
+            .setContentText(line)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setContentIntent(open)
-            .setAutoCancel(true)
+            .setAutoCancel(!stays)
+            .setOngoing(stays)
+            .setOnlyAlertOnce(stays)
+            .setShowWhen(!stays)
             // Each stands alone: Android would otherwise fold a question into the "working" notification.
             .setGroup("n$id")
             .apply { actions.forEach { addAction(it) } }

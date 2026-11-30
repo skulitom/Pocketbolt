@@ -50,6 +50,16 @@ class DebugUi : BroadcastReceiver() {
                     }
                 }
             }
+            // What each installed CLI says about its plan, asked as the app would.
+            "limits" -> kotlin.concurrent.thread {
+                val out = java.io.File(a.filesDir, "limits.txt").apply { writeText("") }
+                for (x in a.appState.agents.filter { it.installed }) {
+                    val t = SystemClock.elapsedRealtime()
+                    val l = try { x.spec.limits(a.appState.guest).toString() } catch (e: Exception) { e.toString() }
+                    out.appendText("${x.spec.id} ${SystemClock.elapsedRealtime() - t} ms: $l" + System.lineSeparator())
+                }
+                out.appendText("end" + System.lineSeparator())
+            }
             "back" -> (a as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
         }
     }

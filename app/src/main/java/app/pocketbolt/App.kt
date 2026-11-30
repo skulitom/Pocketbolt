@@ -25,6 +25,7 @@ import app.pocketbolt.control.PhoneTools
 import app.pocketbolt.engine.Answer
 import app.pocketbolt.engine.Engines
 import app.pocketbolt.engine.FULL
+import app.pocketbolt.engine.PROBE
 import app.pocketbolt.engine.s
 import app.pocketbolt.guest.Guest
 import app.pocketbolt.guest.Rootfs
@@ -69,6 +70,7 @@ class AppState(val app: Application) : BridgeHost {
     val runs = Runs(guest, scope)
     val phone = Phone(app, guest)
     val updater = Updater(this)
+    val usage = Usage(this)
     private val bridge = Bridge(guest, scope, this)
     private val phoneTools = PhoneTools(this)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -128,8 +130,10 @@ class AppState(val app: Application) : BridgeHost {
         runs.load()
         loadChats()
         bridge.start()
-        refresh()
+        // Whether they are signed in is only looked into when somebody opens the app: it starts each CLI.
+        agents.forEach { it.look() }
         updater.start()
+        usage.start()
         scope.launch {
             runs.ended.collect { r ->
                 agents.firstOrNull { it.installRun == r.id }?.onInstallEnded()
@@ -162,7 +166,7 @@ class AppState(val app: Application) : BridgeHost {
                 val name = agent(c.meta.engine).spec.label
                 KeepAlive.Now(
                     if (c.waitsForPerson) "$name is waiting for you" else if (Control.free) "$name is working, and may control the phone" else "$name is working",
-                    c.step.ifEmpty { c.meta.title }, c.meta.id, c.since,
+                    listOf(usage.brief(c), c.step.ifEmpty { c.meta.title }).filter { it.isNotEmpty() }.joinToString(" · "), c.meta.id, c.since,
                 )
             }
             busy.size > 1 -> KeepAlive.Now("${busy.size} agents are " + if (busy.all { it.waitsForPerson }) "waiting for you" else "working", busy.joinToString(", ") { it.meta.title })
@@ -176,6 +180,7 @@ class AppState(val app: Application) : BridgeHost {
     fun looksAt(c: Chat) = phone.onScreen && current === c
 
     private fun turnEnded(c: Chat, error: String?) {
+        usage.onTurnEnd(c)
         if (looksAt(c)) return
         c.markUnread()
         if (!phone.onScreen && notifyDone) Notify.finished(app, c, agent(c.meta.engine).spec.label, error)
@@ -207,6 +212,7 @@ class AppState(val app: Application) : BridgeHost {
     /** Called when the app comes to the screen, and when another chat is chosen. */
     fun seen() {
         current?.let { it.seen(); Notify.clear(app, it.meta.id) }
+        usage.onScreen()
     }
 
     var notifyDone by mutableStateOf(prefs.getBoolean("notifyDone", true))
@@ -326,6 +332,8 @@ class AppState(val app: Application) : BridgeHost {
         current = c
         return c
     }
+
+    fun usualModel(engine: String) = prefs.getString("model.$engine", "")!!
 
     /** New chats start the way the last one was set up. */
     fun rememberChoices(c: Chat) = prefs.edit()
@@ -464,6 +472,7 @@ class AppState(val app: Application) : BridgeHost {
     }
 
     override suspend fun call(session: String, argv: List<String>): Pair<Int, String> {
+        if (session == PROBE) return 1 to "Not from here."
         // The sign-in console is the one caller trusted to open a page without asking.
         if (argv[0] in listOf("open-url", "xdg-open") && agents.any { it.login.owns(session) }) return phone.browse(argv.getOrElse(1) { "" })
         if (argv[0] == "android") return AndroidShell(guest).run(argv.drop(1))

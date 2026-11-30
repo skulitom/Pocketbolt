@@ -5,7 +5,7 @@
  ─────────────────────────────                      ──────────────────────────
  ui/       chat, run cards, setup, mascot (art/build.py)
  Inbox     files other apps share     Notify   notifications and their buttons
- update/   new versions, from GitHub releases
+ update/   new versions, from GitHub releases     Usage, UsageWidget   what is left of the plans
  chat/     one Chat per conversation
  engine/   Engine ◀── stream-json / JSON-RPC ─────▶ claude, codex, agy
                           pipes                        │ stdio MCP
@@ -121,6 +121,17 @@ the phone is never given from a notification at all.
 **A command that ends is gone.** `Main` makes itself the reaper of whatever its commands leave
 behind, runs one at a time, and kills what is left when it ends, runs out of time, is stopped, or
 the app goes away.
+
+**What is left of a plan is what its CLI says.** Pocketbolt never touches a sign-in, so it asks
+the CLIs, each in the way it offers (`engine/Limits.kt`): Claude Code's control request `get_usage`,
+Codex's `account/rateLimits/read` and its notifications, Antigravity's `agy -p /usage` in JSON. None
+of them calls a model. A chat's running process is asked after a turn; otherwise one is started just
+for the question, seldom and one at a time (`Usage.kt`). Nothing is assumed about which limits there
+are: windows, groups and names come from the answer, and one that a maker stops reporting is gone
+from the screen. Where there is room for one number, it is the least that is left of the limits that
+count for the model in question. A window whose end has passed is whole again without asking.
+Starting the app no longer checks sign-ins by itself, only opening it does, so that the widget's
+hourly refresh costs one start of each CLI and not two.
 
 **Connectors are off.** A Claude account's connectors (mail, drive, calendar) would
 attach to every chat, at a large cost in context, and would put a mailbox within reach

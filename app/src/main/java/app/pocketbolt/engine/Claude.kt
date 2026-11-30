@@ -68,6 +68,19 @@ object ClaudeSpec : EngineSpec {
     )
 
     override fun create(guest: Guest, opts: LaunchOptions): Engine = ClaudeEngine(guest, opts)
+
+    override fun limits(guest: Guest): Limits? = guest.probe(
+        listOf("claude", "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence"),
+        env,
+        listOf(
+            """{"type":"control_request","request_id":"i","request":{"subtype":"initialize"}}""",
+            """{"type":"control_request","request_id":"u","request":{"subtype":"get_usage","skip_behaviors":true}}""",
+        ),
+        90_000,
+    ) { m ->
+        val r = m.o("response")
+        if (r.s("request_id") != "u") null else r.o("response").takeIf { LimitsOf.CLAUDE_MARK in it }?.let { LimitsOf.claude(it, System.currentTimeMillis()) } ?: NOTHING_SAID
+    }
 }
 
 /** `claude -p` with both stream-json directions and the stdio control protocol. */
@@ -196,6 +209,13 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
         if (updates != null && updates.isNotEmpty()) put("updatedPermissions", updates)
     }
 
+    /** Detached: what the person sends meanwhile does not wait for the answer. */
+    override fun askLimits(): Boolean {
+        if (proc == null) return false
+        control("get_usage") { put("skip_behaviors", true); put("detached", true) }
+        return true
+    }
+
     override fun close() {
         val p = proc ?: return
         proc = null
@@ -291,6 +311,7 @@ class ClaudeParser {
 
     /** The reply to "initialize": what this account and this version can do. */
     private fun handshake(r: JsonObject): List<EngineEvent> {
+        if (LimitsOf.CLAUDE_MARK in r) return listOfNotNull(LimitsOf.claude(r, System.currentTimeMillis())?.let { EngineEvent.Usage(it) })
         val out = mutableListOf<EngineEvent>()
         val commands = r.a("commands").mapNotNull { e ->
             (e as? JsonObject)?.let { SlashCommand(it.s("name").orEmpty(), it.s("description").orEmpty(), it.s("argumentHint").orEmpty()) }
@@ -451,7 +472,10 @@ class ClaudeParser {
         )
     }
 
-    private fun rateLimit(i: JsonObject): List<EngineEvent> = when (i.s("status")) {
+    private fun rateLimit(i: JsonObject): List<EngineEvent> =
+        LimitsOf.claudeEvent(i).let { if (it.isEmpty()) emptyList() else listOf(EngineEvent.Usage(null, it)) } + limitReached(i)
+
+    private fun limitReached(i: JsonObject): List<EngineEvent> = when (i.s("status")) {
         null, "allowed", "allowed_warning" -> emptyList()
         else -> {
             val at = (i["resetsAt"] as? JsonPrimitive)?.doubleOrNull

@@ -104,6 +104,7 @@ fun ChatsDrawer(state: AppState, onPick: () -> Unit, go: (Screen) -> Unit) {
             }
         }
         HorizontalDivider(color = c.outlineVariant)
+        UsageGlance(state) { onPick(); go(Screen.USAGE) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             for ((label, icon, screen) in listOf(Triple("Commands", Icons.terminal, Screen.COMMANDS), Triple("Settings", Icons.settings, Screen.SETTINGS))) {
                 TextButton({ onPick(); go(screen) }) {

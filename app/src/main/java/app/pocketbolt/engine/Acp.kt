@@ -70,6 +70,10 @@ object AntigravitySpec : EngineSpec {
 
     override fun create(guest: Guest, opts: LaunchOptions): Engine =
         AcpEngine(label, listOf("agy", "acp") + (if (guest.hasStorageAccess()) listOf("--add-dir", "/sdcard") else emptyList()), env, guest, opts)
+
+    /** ACP has no request for it; print mode answers /usage itself, without a model. */
+    override fun limits(guest: Guest): Limits? =
+        guest.probe(listOf("agy", "-p", "/usage", "--output-format", "json"), env, emptyList(), 90_000) { if ("status" in it) LimitsOf.antigravity(it, System.currentTimeMillis()) ?: NOTHING_SAID else null }
 }
 
 /** Any agent that speaks the Agent Client Protocol on stdio. */

@@ -8,6 +8,8 @@ import app.pocketbolt.engine.EngineSpec
 import app.pocketbolt.engine.Engines
 import app.pocketbolt.engine.FULL
 import app.pocketbolt.engine.LaunchOptions
+import app.pocketbolt.engine.Limit
+import app.pocketbolt.engine.Limits
 import app.pocketbolt.engine.ModelInfo
 import app.pocketbolt.engine.Question
 import app.pocketbolt.engine.SlashCommand
@@ -37,10 +39,39 @@ object Demo {
 class DemoSpec(private val real: EngineSpec) : EngineSpec by real {
     override fun signedIn(guest: Guest) = true
     override fun installed(guest: Guest) = true
-    override fun create(guest: Guest, opts: LaunchOptions): Engine = DemoEngine(opts)
+    override fun create(guest: Guest, opts: LaunchOptions): Engine = DemoEngine(opts, real.id)
+    override fun limits(guest: Guest): Limits? { Thread.sleep(1200); return DemoLimits.of(real.id) }
 }
 
-class DemoEngine(private val opts: LaunchOptions) : Engine {
+/** The shape of the real answers. A file called "used" has the share that is used of the first limit, in percent; "silent" has an agent that does not answer. */
+object DemoLimits {
+    private fun file(n: String) = File(Demo.app.filesDir, n).takeIf { it.exists() }?.readText()?.trim()
+
+    fun of(id: String): Limits? {
+        val now = System.currentTimeMillis()
+        val h = 3_600_000L
+        if (file("silent") == id) return null
+        val used = (file("used")?.toDoubleOrNull() ?: 27.0) / 100
+        File(Demo.app.filesDir, "asked.txt").appendText("$id $now" + System.lineSeparator())
+        return when (id) {
+            "claude" -> Limits(now, "Max", listOf(Limit("five_hour", 300, used, now + 2 * h + 900_000), Limit("seven_day", Limit.WEEK, 0.5, now + 93 * h), Limit("model:fable", Limit.WEEK, 0.83, now + 93 * h, "Fable", listOf("Fable"))))
+            "codex" -> Limits(now, "Pro", listOf(Limit("codex/10080", Limit.WEEK, 0.28, now + 150 * h)), listOf("2 early resets available."))
+            else -> {
+                val g = listOf("Gemini 4 Neon", "Gemini 4 Carbon", "Gemini 3.8 Flash")
+                val o = listOf("Claude Opus 5.5", "GPT-OSS 120B")
+                Limits(now, "", Limits.sorted(listOf(Limit("gemini-5h", 300, 0.27, now + 2 * h, "Gemini Models", g), Limit("gemini-weekly", Limit.WEEK, 0.48, now + 63 * h, "Gemini Models", g), Limit("3p-5h", 300, 0.0, 0, "Claude and GPT models", o), Limit("3p-weekly", Limit.WEEK, 0.0, 0, "Claude and GPT models", o))))
+            }
+        }
+    }
+}
+
+class DemoEngine(private val opts: LaunchOptions, private val id: String) : Engine {
+    override fun askLimits(): Boolean {
+        if (id == "antigravity") return false
+        scope.launch { delay(400); DemoLimits.of(id)?.let { e(EngineEvent.Usage(it)) } }
+        return true
+    }
+
     override val trace = app.pocketbolt.engine.Trace()
     override val events = MutableSharedFlow<EngineEvent>(extraBufferCapacity = 1024)
     private val scope = CoroutineScope(Dispatchers.Default)

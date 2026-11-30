@@ -56,6 +56,17 @@ object CodexSpec : EngineSpec {
     override fun signedIn(guest: Guest) = guest.capture(listOf("codex", "login", "status")).first == 0
 
     override fun create(guest: Guest, opts: LaunchOptions): Engine = CodexEngine(guest, opts)
+
+    override fun limits(guest: Guest): Limits? = guest.probe(
+        listOf("codex", "app-server", "-c", "check_for_update_on_startup=false"),
+        env,
+        listOf(
+            """{"id":1,"method":"initialize","params":{"clientInfo":{"name":"pocketbolt","title":"Pocketbolt","version":"0.1.0"}}}""",
+            """{"method":"initialized"}""",
+            """{"id":2,"method":"account/rateLimits/read","params":{"excludeResetCreditDetails":true}}""",
+        ),
+        90_000,
+    ) { m -> if (m.i("id") != 2) null else m.o("result").takeIf { "rateLimits" in it }?.let { LimitsOf.codex(it, System.currentTimeMillis()) } ?: NOTHING_SAID }
 }
 
 /** `codex app-server`. Types checked against `codex app-server generate-ts` of 0.172.0. */
@@ -104,6 +115,7 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
                 rpc.notify("initialized")
                 emit(EngineEvent.Up)
                 emit(EngineEvent.Status("Opening a conversation"))
+                askLimits()
                 rpc.call("model/list", EMPTY) { m -> m.onSuccess { emit(EngineEvent.Models(CodexMap.models(it))) } }
                 rpc.call("skills/list", buildJsonObject { putJsonArray("cwds") { add(opts.cwd) } }) { s ->
                     emit(EngineEvent.Commands(CodexMap.commands(s.getOrDefault(EMPTY), skills)))
@@ -239,6 +251,14 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
         rpc.call("turn/interrupt", buildJsonObject { put("threadId", t); put("turnId", u) })
     }
 
+    override fun askLimits(): Boolean {
+        if (proc == null) return false
+        rpc.call("account/rateLimits/read", buildJsonObject { put("excludeResetCreditDetails", true) }) { r ->
+            r.onSuccess { if ("rateLimits" in it) emit(EngineEvent.Usage(LimitsOf.codex(it, System.currentTimeMillis()))) }
+        }
+        return true
+    }
+
     /** Applies from the next turn. */
     override fun setMode(mode: String) {
         this.mode = mode
@@ -296,6 +316,7 @@ object CodexMap {
             if (r.s("status") != "denied") emptyList()
             else listOf(EngineEvent.Notice("Codex's reviewer stopped an action" + (r.s("rationale")?.let { ": $it" } ?: ".")))
         }
+        "account/rateLimits/updated" -> LimitsOf.codexUpdate(p).let { if (it.isEmpty()) emptyList() else listOf(EngineEvent.Usage(null, it)) }
         "thread/compacted" -> listOf(EngineEvent.Notice("The conversation was compacted to free up space."))
         "error" -> if (p.b("willRetry")) emptyList() else listOfNotNull(p.o("error").s("message")?.let { EngineEvent.Notice(it) })
         else -> emptyList()

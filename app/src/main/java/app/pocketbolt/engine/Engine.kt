@@ -46,6 +46,9 @@ interface EngineSpec {
 
     fun create(guest: Guest, opts: LaunchOptions): Engine
 
+    /** Asks a process of its own what is left of the plan. Blocking; costs no tokens. Null if it did not say. */
+    fun limits(guest: Guest): Limits? = null
+
     fun installed(guest: Guest): Boolean = guest.installed && guest.host(binary).let {
         it.exists() || java.nio.file.Files.isSymbolicLink(it.toPath())
     }
@@ -105,6 +108,9 @@ interface Engine {
 
     fun answer(id: String, answer: Answer)
 
+    /** Asks what is left of the plan; the answer is an [EngineEvent.Usage]. False if this process cannot be asked. */
+    fun askLimits(): Boolean = false
+
     fun close()
 }
 
@@ -128,6 +134,9 @@ sealed interface EngineEvent {
     data class Status(val text: String) : EngineEvent
     data class Commands(val list: List<SlashCommand>) : EngineEvent
     data class Models(val list: List<ModelInfo>) : EngineEvent
+
+    /** What is left of the plan: everything, or ([whole] is null) [some] of it. */
+    data class Usage(val whole: Limits?, val some: List<Limit> = emptyList()) : EngineEvent
 
     /** Streaming text. [key] identifies the block; the same key may receive [TextDone] with the authoritative text. */
     data class TextDelta(val key: String, val text: String, val thinking: Boolean) : EngineEvent

@@ -156,6 +156,9 @@ class Chat(
 
     val alive get() = engine != null
 
+    /** False if there is no process that could be asked. */
+    fun askLimits(): Boolean = if (up) engine?.askLimits() ?: false else false
+
     /** What is being written but has not been sent. */
     var draft by mutableStateOf("")
     val attachments = mutableStateListOf<Attachment>()
@@ -292,7 +295,7 @@ class Chat(
 
     private fun onEvent(e: EngineEvent) {
         // Some agents go on by themselves after a turn, when a task in the background ends.
-        if (!busy && idle?.isActive == true) sleepLater()
+        if (!busy && idle?.isActive == true && e !is EngineEvent.Usage) sleepLater()
         if (e is EngineEvent.TextDelta || e is EngineEvent.TextDone || e is EngineEvent.ToolStart || e is EngineEvent.Ask || (e is EngineEvent.TurnEnd && e.error == null && answeredSomething())) arrived()
         when (e) {
             is EngineEvent.Up -> up = true
@@ -300,7 +303,7 @@ class Chat(
                 phase = e.text
                 return
             }
-            is EngineEvent.Commands, is EngineEvent.Models -> {
+            is EngineEvent.Commands, is EngineEvent.Models, is EngineEvent.Usage -> {
                 onLearn(this, e)
                 return
             }

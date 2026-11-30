@@ -249,7 +249,7 @@ fun CommandsScreen(state: AppState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, onUsage: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val all by state.runs.all.collectAsState()
@@ -264,6 +264,7 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modif
                 AgentSetting(a, onSetup)
                 a.installRun?.let { all[it] }?.let { Box(Modifier.padding(12.dp)) { RunCard(it.id, showCommand = false) } }
             }
+            Setting("Usage left", "The limits of your plans, and where to show them") { SmallButton("Open", onClick = onUsage) }
         }
         PhoneControl()
         Section("This phone") {
@@ -333,7 +334,7 @@ internal fun Setting(title: String, text: String, good: Boolean = true, control:
 
 /** The whole row is the switch. */
 @Composable
-private fun Toggle(title: String, text: String, on: Boolean, set: (Boolean) -> Unit) {
+internal fun Toggle(title: String, text: String, on: Boolean, set: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = set).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -350,7 +351,7 @@ private fun Toggle(title: String, text: String, on: Boolean, set: (Boolean) -> U
 private fun AgentSetting(a: Agent, onSetup: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
-    Setting(a.spec.label, agentNote(a), good = a.ready || a.signedIn == null) {
+    Setting(a.spec.label, agentNote(a) + leftOf(a), good = a.ready || a.signedIn == null) {
         if (!a.ready) SmallButton("Set up", filled = true, onClick = onSetup)
         else {
             SmallButton("Update") { a.install() }

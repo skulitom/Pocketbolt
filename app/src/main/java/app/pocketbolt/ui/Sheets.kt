@@ -105,6 +105,10 @@ fun ModelSheet(state: AppState, chat: Chat, go: (Screen) -> Unit, onClose: () ->
                 pickAgent(state, a, go)
             }
         }
+        if (agent.limits != null) {
+            SheetHead("Usage left")
+            Column(Modifier.fillMaxWidth().clickable { onClose(); go(Screen.USAGE) }.padding(horizontal = 20.dp, vertical = 4.dp)) { UsageRows(agent, modelName(agent, chat.meta.model)) }
+        }
         val m = agent.models.firstOrNull { it.id == chat.meta.model } ?: agent.models.first()
         if (m.efforts.isNotEmpty()) {
             SheetHead("Effort")
@@ -128,7 +132,7 @@ fun ModelSheet(state: AppState, chat: Chat, go: (Screen) -> Unit, onClose: () ->
 @Composable
 fun AgentChips(state: AppState, current: Agent?, modifier: Modifier = Modifier, pick: (Agent) -> Unit) {
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (a in state.agents) FilterChip(a === current, { pick(a) }, { Text(if (a.ready || a === current) a.spec.label else "${a.spec.label} (set up)") })
+        for (a in state.agents) FilterChip(a === current, { pick(a) }, { Text(if (a.ready || a === current) a.spec.label + leftOf(a) else "${a.spec.label} (set up)") })
     }
 }
 

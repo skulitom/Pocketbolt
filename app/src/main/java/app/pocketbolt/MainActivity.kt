@@ -77,10 +77,12 @@ import app.pocketbolt.ui.RenameDialog
 import app.pocketbolt.ui.SettingsScreen
 import app.pocketbolt.ui.SetupScreen
 import app.pocketbolt.ui.SmallButton
+import app.pocketbolt.ui.UsageScreen
+import app.pocketbolt.ui.UsageTag
 import app.pocketbolt.ui.shareText
 import kotlinx.coroutines.launch
 
-enum class Screen { CHAT, COMMANDS, SETTINGS, SETUP }
+enum class Screen { CHAT, COMMANDS, SETTINGS, SETUP, USAGE }
 
 class MainActivity : ComponentActivity() {
     private val state get() = appState
@@ -95,6 +97,8 @@ class MainActivity : ComponentActivity() {
         screen = savedInstanceState?.getString("screen")?.let { s -> Screen.entries.firstOrNull { it.name == s } }
         // Once only: not again on a rotation, nor when the app is brought back from the list of recent apps.
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) take(intent)
+        // Said, not left open: the first agent to be installed would otherwise end the setup of the others.
+        if (screen == null && state.agents.none { it.installed }) screen = Screen.SETUP
         setContent {
             PocketboltTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -122,6 +126,8 @@ class MainActivity : ComponentActivity() {
             if (state.agents.none { it.installed }) return
             screen = Screen.CHAT
             state.receive(shared)
+        } else if (i.data?.scheme == "pocketbolt" && i.data?.schemeSpecificPart == Notify.USAGE) {
+            screen = Screen.USAGE
         } else if (i.data?.scheme == "pocketbolt") {
             state.openChat(i.data!!.schemeSpecificPart)
             screen = Screen.CHAT
@@ -167,7 +173,7 @@ private fun Root(state: AppState, storage: Boolean, screen: Screen, go: (Screen)
     val keyboard = LocalSoftwareKeyboardController.current
     val openChats = { keyboard?.hide(); scope.launch { drawer.open() }; Unit }
 
-    BackHandler(screen != Screen.CHAT && state.linuxReady) { go(Screen.CHAT) }
+    BackHandler(screen != Screen.CHAT && (state.linuxReady || state.agents.any { it.installed })) { go(Screen.CHAT) }
     BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
     LaunchedEffect(state.current, screen) { if (state.phone.onScreen && screen == Screen.CHAT) state.seen() }
     val gone = state.deleted
@@ -194,14 +200,15 @@ private fun Root(state: AppState, storage: Boolean, screen: Screen, go: (Screen)
                 ) else null
                 if (chat != null) ChatBar(state, chat, go, openChats)
                 else Bar(
-                    when (screen) { Screen.CHAT -> "Pocketbolt"; Screen.COMMANDS -> "Commands"; Screen.SETTINGS -> "Settings"; Screen.SETUP -> "Setup" },
+                    when (screen) { Screen.CHAT -> "Pocketbolt"; Screen.COMMANDS -> "Commands"; Screen.SETTINGS -> "Settings"; Screen.SETUP -> "Setup"; Screen.USAGE -> "Usage left" },
                     onBack = if (screen != Screen.CHAT && (state.linuxReady || usable)) ({ go(Screen.CHAT) }) else null, openChats,
                 )
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         screen == Screen.SETUP -> SetupScreen(state, storage) { go(if (state.anyReady) Screen.CHAT else Screen.COMMANDS) }
                         screen == Screen.COMMANDS -> CommandsScreen(state)
-                        screen == Screen.SETTINGS -> SettingsScreen(state, storage, onSetup = { go(Screen.SETUP) })
+                        screen == Screen.SETTINGS -> SettingsScreen(state, storage, onSetup = { go(Screen.SETUP) }, onUsage = { go(Screen.USAGE) })
+                        screen == Screen.USAGE -> UsageScreen(state, onSetup = { go(Screen.SETUP) })
                         chat != null -> ChatScreen(state, chat, go, openChats)
                         else -> Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
                             Mascot(Mood.IDLE, 3f)
@@ -254,10 +261,13 @@ private fun ChatBar(state: AppState, chat: Chat, go: (Screen) -> Unit, openChats
         }
         Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { choosing = true }.padding(horizontal = 6.dp, vertical = 6.dp)) {
             Text(chat.meta.title.ifEmpty { "New chat" }, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                agent.spec.label + if (agent.signedIn == false) " · not signed in" else "",
-                style = MaterialTheme.typography.bodySmall, color = if (agent.signedIn == false) c.error else c.onSurfaceVariant, maxLines = 1,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    agent.spec.label + if (agent.signedIn == false) " · not signed in" else "",
+                    style = MaterialTheme.typography.bodySmall, color = if (agent.signedIn == false) c.error else c.onSurfaceVariant, maxLines = 1,
+                )
+                if (agent.signedIn != false) UsageTag(state.usage.tightest(chat))
+            }
         }
         IconBtn(Icons.plus, "New chat") { state.newChat(chat.meta.engine) }
         Box {
@@ -272,6 +282,7 @@ private fun ChatBar(state: AppState, chat: Chat, go: (Screen) -> Unit, openChats
                 }
                 if (chat.trace != null) entry("Activity", Icons.bolt) { activity = true }
                 if (agent.signedIn == false) entry("Sign in", Icons.next) { go(Screen.SETUP) }
+                entry("Usage left", Icons.gauge) { go(Screen.USAGE) }
                 entry("Commands", Icons.terminal) { go(Screen.COMMANDS) }
                 entry("Settings", Icons.settings) { go(Screen.SETTINGS) }
                 if (chat.items.isNotEmpty()) entry("Delete chat", Icons.trash) { state.deleteChat(chat) }

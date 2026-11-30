@@ -23,6 +23,9 @@ photos, downloads and documents. No PC, no server, no root, no terminal.
   install, plus Android's own shell.
 - **Your subscription.** Sign in to each agent with its maker's own sign-in. Pick the agent,
   model and effort per chat.
+- **What is left of your plans**, as each agent's own CLI reports it: the 5-hour and weekly
+  limits, and those of single models. Over the chat, in the list of chats, in a home screen
+  widget and in notifications.
 - **Slash commands and `@file`**, with suggestions as you type.
 - **Updates itself** from this repository's releases.
 

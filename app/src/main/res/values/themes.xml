@@ -4,6 +4,18 @@
     <string name="hands_summary">Lets your agents use the phone for you</string>
     <string name="hands_description">With this on, the agents you chat with in Pocketbolt can read the screen, tap, swipe and type, to change settings and use apps for you.\n\nThey ask you first, unless you let them go ahead. A strip at the top of the screen shows when one is at work, with a Stop button. They cannot type into password fields or press Pocketbolt\'s own buttons. What they read on the screen goes to the maker of the agent.</string>
 
+    <string name="usage_widget">Usage left</string>
+    <string name="usage_widget_about">What is left of your agents\' plans, and when it starts anew</string>
+    <string name="usage_widget_none">Nothing known yet. Tap to open Pocketbolt.</string>
+    <string name="usage_widget_refresh">Ask again</string>
+
+    <style name="Meter" parent="android:Widget.Material.ProgressBar.Horizontal">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">6dp</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:max">100</item>
+    </style>
+
     <style name="Theme.Pocketbolt" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

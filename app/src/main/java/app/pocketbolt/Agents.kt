@@ -6,9 +6,11 @@ import androidx.compose.runtime.setValue
 import app.pocketbolt.engine.EngineEvent
 import app.pocketbolt.engine.EngineSpec
 import app.pocketbolt.engine.LaunchOptions
+import app.pocketbolt.engine.Limits
 import app.pocketbolt.engine.ModelInfo
 import app.pocketbolt.engine.SlashCommand
 import app.pocketbolt.engine.capture
+import app.pocketbolt.ui.modelName
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,6 +42,22 @@ class Agent(val spec: EngineSpec, private val state: AppState) {
         private set
     var models by mutableStateOf(listOf(ModelInfo("", "Default")))
         private set
+
+    /** What is left of the plan, as the CLI last said. */
+    var limits by mutableStateOf<Limits?>(null)
+        private set
+
+    /** The model a new chat would have, as people would name it. It decides which limits count where no chat does. */
+    val usualModel: String get() = modelName(this, state.usualModel(spec.id))
+
+    /** It is being asked right now. */
+    var asking by mutableStateOf(false)
+        private set
+
+    /** It was asked, and did not say. */
+    var silent by mutableStateOf(false)
+        private set
+    private val limitsFile = File(state.app.filesDir, "limits-${spec.id}.json")
     val login = Login(this, state)
     val ready get() = installed && signedIn == true
 
@@ -54,11 +72,62 @@ class Agent(val spec: EngineSpec, private val state: AppState) {
         } catch (_: Exception) {
             // Never asked yet.
         }
+        try {
+            limits = json.decodeFromString<Limits>(limitsFile.readText())
+        } catch (_: Exception) {
+        }
+    }
+
+    /** A chat's process is asked if there is one, and otherwise one that is started just for this. */
+    suspend fun askLimits() {
+        if (asking) return
+        asking = true
+        val before = limits
+        try {
+            if (state.chats.any { it.meta.engine == spec.id && it.askLimits() }) withTimeoutOrNull(12_000) { while (limits === before) delay(150) }
+            if (limits === before) {
+                val got = withContext(Dispatchers.IO) {
+                    try {
+                        spec.limits(state.guest)
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+                if (got != null) take(got)
+            }
+            silent = limits === before
+        } finally {
+            asking = false
+            state.usage.show()
+        }
+    }
+
+    private fun take(l: Limits) {
+        limits = l
+        silent = false
+        state.scope.launch(Dispatchers.IO) {
+            try {
+                limitsFile.writeText(json.encodeToString(Limits.serializer(), l))
+            } catch (_: Exception) {
+            }
+        }
+        state.usage.changed(this)
+    }
+
+    private fun forgetLimits() {
+        limits = null
+        silent = false
+        limitsFile.delete()
+        state.usage.changed(this)
+    }
+
+    fun look() {
+        installed = spec.installed(state.guest)
     }
 
     /** Sign-in is only checked while unknown or absent: it costs a CLI start. */
     fun refresh() {
-        installed = spec.installed(state.guest)
+        look()
         if (!installed || signedIn == true || checking?.isActive == true || login.running) return
         checking = state.scope.launch {
             signedIn = check()
@@ -76,7 +145,9 @@ class Agent(val spec: EngineSpec, private val state: AppState) {
 
     fun markSignedIn(yes: Boolean) {
         signedIn = yes
-        if (yes) fetchCatalog()
+        if (!yes) return forgetLimits()
+        fetchCatalog()
+        state.scope.launch { state.usage.refresh(this@Agent, 0) }
     }
 
     /** Install and update are the same script. Runs as an ordinary command, so its log is kept and visible. */
@@ -101,6 +172,8 @@ class Agent(val spec: EngineSpec, private val state: AppState) {
                 }
             }
             signedIn = check()
+            // It may be another account next time.
+            if (signedIn != true) forgetLimits()
         }
     }
 
@@ -109,6 +182,11 @@ class Agent(val spec: EngineSpec, private val state: AppState) {
         when (e) {
             is EngineEvent.Commands -> if (e.list.isNotEmpty()) commands = e.list.filter { !it.name.startsWith("__") }.distinctBy { it.name }.sortedBy { it.name }
             is EngineEvent.Models -> if (e.list.isNotEmpty()) models = e.list
+            is EngineEvent.Usage -> {
+                val now = System.currentTimeMillis()
+                take(e.whole ?: (limits ?: Limits(now, whole = 0)).plus(e.some, now))
+                return
+            }
             else -> return
         }
         val c = Catalog(commands, models)

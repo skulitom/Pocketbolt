@@ -12,6 +12,9 @@ photos, downloads and documents. No PC, no server, no root, no terminal.
 - **A Run button on every command the agent suggests.** Tap it, and you and the agent both
   see the live output, the exit code and the log. You can edit the command first, type into
   it while it runs, or stop it.
+- **Phone control.** Agents change Android's settings, manage apps, read the screen and use
+  other apps for you. No root: you start it once from a computer with adb, and it lasts until the
+  phone restarts. See [below](#phone-control).
 - **Agents also work on their own.** In Auto mode they run commands themselves and hand you
   one only when it needs you. "Ask first" asks before each step; "Full access" never asks.
 - **In the background.** They keep going while you use other apps, and tell you when they are
@@ -36,6 +39,7 @@ Read this part.
   first" in the chat if you would rather approve each step. "Full access" removes the reviewer
   too: only give it for work you could redo. Leave file access off and it sees
   only its own folder.
+- **Phone control is powerful.** Read [its section](#phone-control) before you start it.
 - **proot is not a sandbox.** What runs inside can reach everything the app can, including
   the agents' sign-ins.
 - **It is young.** It has been tested on one phone (Xiaomi POCO C65, Android 15). It needs a
@@ -51,6 +55,24 @@ Read this part.
 2. Press **Install Linux** (28 MB).
 3. Install the agents you have a subscription for, and sign in to each.
 4. Turn on file access if you want agents to see your files, and allow updates if you want them.
+
+## Phone control
+
+Android gives apps no right to change its settings, look at the screen or touch other apps, and
+gives it to adb. So plug the phone into a computer once, with USB debugging on, and run:
+
+    adb shell 'CLASSPATH=$(pm path app.pocketbolt | cut -d: -f2) app_process / app.pocketbolt.control.Main'
+
+(PowerShell or any Unix shell.) Then unplug it. It stays on until the phone restarts, over updates
+of Pocketbolt too, with no Wi-Fi and no open port. Turning USB debugging off ends it, and on some
+phones so does changing the USB mode: leave that on charging. On Xiaomi, Redmi and POCO phones, tapping and
+changing permissions also need "USB debugging (Security settings)" in Developer options.
+
+In Auto, agents look things up by themselves, and ask before they change something or look at the
+screen. You can let them go ahead for 30 minutes. With full access they ask once. What cannot be
+undone, contacts other people or widens their own rights is asked about every time. **Think about
+what you allow.** An agent that has been misled by something it read can do with the phone what
+somebody holding it unlocked could, and what it sees on the screen goes to its maker.
 
 ## Updates
 

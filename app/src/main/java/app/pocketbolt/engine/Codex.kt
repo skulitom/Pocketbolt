@@ -216,7 +216,7 @@ class CodexEngine(private val guest: Guest, private val opts: LaunchOptions) : E
     private fun onRequest(id: JsonElement, method: String, p: JsonObject) {
         val key = (id as? JsonPrimitive)?.contentOrNull ?: return rpc.refuse(id, method)
         if (method == "mcpServer/elicitation/request" && p.s("serverName") == "pocketbolt") {
-            // Codex asks before any MCP tool. Ours either wait for the person's tap or only read run logs.
+            // Codex asks before any MCP tool. Ours either ask the person themselves or only read run logs.
             return rpc.reply(id, buildJsonObject { put("action", "accept"); putJsonObject("content") { }; put("_meta", kotlinx.serialization.json.JsonNull) })
         }
         val ask = CodexMap.ask(key, method, p) ?: return rpc.refuse(id, method)
@@ -308,7 +308,9 @@ object CodexMap {
             "fileChange" -> listOf(EngineEvent.ToolStart(id, "Edit", "Edit " + paths(i), diff(i)))
             "mcpToolCall" -> listOf(
                 EngineEvent.ToolStart(
-                    id, "mcp__${i.s("server")}__${i.s("tool")}", "${i.s("server")}: ${i.s("tool")}", i["arguments"]?.toString().orEmpty(),
+                    id, "mcp__${i.s("server")}__${i.s("tool")}",
+                    if (i.s("server") == "pocketbolt") Describe.title("mcp__pocketbolt__${i.s("tool")}", i.o("arguments")) else "${i.s("server")}: ${i.s("tool")}",
+                    i["arguments"]?.toString().orEmpty(),
                 ),
             )
             "webSearch" -> listOf(EngineEvent.ToolStart(id, "WebSearch", "Search the web: ${i.s("query").orEmpty()}", ""))

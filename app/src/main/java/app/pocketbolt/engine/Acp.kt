@@ -329,6 +329,8 @@ class AcpMap {
     private fun ourTitle(name: String?) = when (name) {
         "mcp_pocketbolt_list_runs" -> "Look at recent commands"
         "mcp_pocketbolt_read_run" -> "Read a command's output"
+        "mcp_pocketbolt_phone_shell" -> "Run a command on the phone"
+        "mcp_pocketbolt_phone_screen" -> "Look at the screen"
         else -> null
     }
 
@@ -385,12 +387,12 @@ class AcpMap {
 
         /**
          * Pocketbolt's own tools need no second question: suggest_command waits for the
-         * person's tap, and the others only read run logs. Matched on the exact
+         * person's tap, the phone_ tools ask them, and the others only read run logs. Matched on the exact
          * tool name, never on the title, which is free text.
          */
         fun isOurs(toolCall: JsonObject) = toolCall.s("name") in OURS
 
-        private val OURS = setOf("mcp_pocketbolt_suggest_command", "mcp_pocketbolt_list_runs", "mcp_pocketbolt_read_run")
+        private val OURS = setOf("mcp_pocketbolt_suggest_command", "mcp_pocketbolt_list_runs", "mcp_pocketbolt_read_run", "mcp_pocketbolt_phone_shell", "mcp_pocketbolt_phone_screen")
 
         /** Agents spell mode ids differently ("accept-edits", "acceptEdits", ".../auto"). */
         fun modeId(available: List<String>, want: String): String? {

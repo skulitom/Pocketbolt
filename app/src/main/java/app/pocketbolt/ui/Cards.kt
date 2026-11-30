@@ -64,6 +64,7 @@ import app.pocketbolt.appState
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
 import app.pocketbolt.engine.Answer
+import app.pocketbolt.engine.FULL
 import app.pocketbolt.runs.Run
 import app.pocketbolt.runs.RunState
 import app.pocketbolt.runs.Target
@@ -360,19 +361,24 @@ fun AskCard(chat: Chat, a: Item.Ask) {
         return
     }
     val plan = a.tool == "ExitPlanMode"
+    val phone = a.tool == Chat.PHONE
     CardBox(accent = a.answer.isEmpty()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (plan) "Go ahead with this plan?" else "Allow this?", style = MaterialTheme.typography.titleSmall)
-            Text(a.title, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+            Text(if (plan) "Go ahead with this plan?" else if (phone) "Let it control the phone?" else "Allow this?", style = MaterialTheme.typography.titleSmall)
+            if (!phone) Text(a.title, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
         }
         if (a.detail.isNotBlank()) {
             if (plan) Column(Modifier.padding(horizontal = 12.dp)) { Markdown(null, "plan", a.detail) }
             else Diff(a.detail, a.tool == "Edit")
         }
+        // What it does is the command. What the agent says it does comes after, as the agent's words.
+        if (phone && a.title.isNotBlank()) Text("It says: " + a.title, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
         if (a.answer.isEmpty()) {
             Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SmallButton(if (plan) "Go ahead" else "Allow", filled = true) { chat.answer(a, Answer.Allow, if (plan) "Approved" else "Allowed") }
-                if (a.canAllowSession && !plan) SmallButton("Always here") { chat.answer(a, Answer.AllowSession, "Allowed for this chat") }
+                if (a.canAllowSession && phone && chat.meta.mode == FULL) SmallButton("Stop asking") { chat.answer(a, Answer.AllowSession, "Allowed, with what follows in chats with full access") }
+                else if (a.canAllowSession && phone) SmallButton("For 30 min") { chat.answer(a, Answer.AllowSession, "Allowed, with what follows for 30 minutes") }
+                else if (a.canAllowSession && !plan) SmallButton("Always here") { chat.answer(a, Answer.AllowSession, "Allowed for this chat") }
                 SmallButton(if (plan) "Not yet" else "Deny") { chat.answer(a, Answer.Deny("The user declined this."), "Denied") }
             }
         } else {

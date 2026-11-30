@@ -15,10 +15,13 @@ import app.pocketbolt.bridge.Bridge
 import app.pocketbolt.bridge.BridgeHost
 import app.pocketbolt.bridge.Mcp
 import app.pocketbolt.bridge.Phone
+import app.pocketbolt.bridge.Reply
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.ChatFile
 import app.pocketbolt.chat.ChatMeta
 import app.pocketbolt.chat.Item
+import app.pocketbolt.control.Control
+import app.pocketbolt.control.PhoneTools
 import app.pocketbolt.engine.Engines
 import app.pocketbolt.engine.FULL
 import app.pocketbolt.engine.s
@@ -66,6 +69,7 @@ class AppState(val app: Application) : BridgeHost {
     val phone = Phone(app, guest)
     val updater = Updater(this)
     private val bridge = Bridge(guest, scope, this)
+    private val phoneTools = PhoneTools(this)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; classDiscriminator = "kind" }
     private val chatsDir = File(app.filesDir, "chats").apply { mkdirs() }
@@ -156,7 +160,7 @@ class AppState(val app: Application) : BridgeHost {
             c != null -> {
                 val name = agent(c.meta.engine).spec.label
                 KeepAlive.Now(
-                    if (c.waitsForPerson) "$name is waiting for you" else "$name is working",
+                    if (c.waitsForPerson) "$name is waiting for you" else if (Control.free) "$name is working, and may control the phone" else "$name is working",
                     c.step.ifEmpty { c.meta.title }, c.meta.id, c.since,
                 )
             }
@@ -272,6 +276,7 @@ class AppState(val app: Application) : BridgeHost {
         onLearn = { c, e -> agent(c.meta.engine).learn(e) },
         onAsk = { c, a -> if (!phone.onScreen) Notify.ask(app, c, a) else if (!looksAt(c)) c.markUnread() },
         onTurnEnd = ::turnEnded,
+        onStop = ::stopControl,
     )
 
     private fun loadChats() {
@@ -375,27 +380,29 @@ class AppState(val app: Application) : BridgeHost {
 
     // ---- bridge ----------------------------------------------------------
 
-    override suspend fun tool(session: String, name: String, args: JsonObject): Pair<String, Boolean> = when (name) {
+    override suspend fun tool(session: String, name: String, args: JsonObject): Reply = when (name) {
         "suggest_command" -> suggest(session, args)
+        "phone_shell" -> phoneTools.shell(session, args)
+        "phone_screen" -> phoneTools.screen(session, args)
         "list_runs" -> {
             val n = Mcp.intArg(args, "limit", 15).coerceIn(1, 100)
             val rows = runs.all.value.values.sortedByDescending { it.created }.take(n)
-            (if (rows.isEmpty()) "No commands yet." else rows.joinToString("\n") { Report.line(it) }) to false
+            Reply(if (rows.isEmpty()) "No commands yet." else rows.joinToString("\n") { Report.line(it) })
         }
         "read_run" -> {
             val r = runs[args.s("id").orEmpty()]
-            if (r == null) "No run with that id." to true
+            if (r == null) Reply("No run with that id.", error = true)
             else withContext(Dispatchers.IO) {
                 val offset = if ("offset" in args) Mcp.intArg(args, "offset", 0) else null
-                Report.forTool(runs, r, offset, Mcp.intArg(args, "limit", 200).coerceIn(1, 2000)) to false
+                Reply(Report.forTool(runs, r, offset, Mcp.intArg(args, "limit", 200).coerceIn(1, 2000)))
             }
         }
-        else -> "No such tool." to true
+        else -> Reply("No such tool.", error = true)
     }
 
-    private suspend fun suggest(session: String, args: JsonObject): Pair<String, Boolean> {
+    private suspend fun suggest(session: String, args: JsonObject): Reply {
         val command = args.s("command").orEmpty()
-        if (command.isBlank()) return "command is empty" to true
+        if (command.isBlank()) return Reply("command is empty", error = true)
         val target = if (args.s("target") == "android") Target.ANDROID else Target.LINUX
         val wait = Mcp.intArg(args, "wait_seconds", 600).coerceIn(1, 3300)
         val (chat, run, left) = withContext(Dispatchers.Main) {
@@ -405,7 +412,7 @@ class AppState(val app: Application) : BridgeHost {
             val left = c.offer(r)
             if (!phone.onScreen) Notify.run(app, c, r) else if (!looksAt(c)) c.markUnread()
             Triple(c, r, left)
-        } ?: return "That chat no longer exists." to true
+        } ?: return Reply("That chat no longer exists.", error = true)
 
         val decided = coroutineScope {
             val decision = async { runs.await(run.id) { it.state != RunState.PROPOSED } }
@@ -413,19 +420,25 @@ class AppState(val app: Application) : BridgeHost {
                 decision.onAwait { it }
                 left.onAwait { null }
             }.also { decision.cancel() }
-        } ?: return (
+        } ?: return Reply(
             "The user has not decided: they wrote a message instead, or stopped. The command stays on offer with its Run button, " +
-                "and you will be told if they run it. Answer them first; do not offer it again unless it has to change or they ask."
-            ) to false
+                "and you will be told if they run it. Answer them first; do not offer it again unless it has to change or they ask.",
+        )
         if (decided.state == RunState.DISMISSED) {
             withContext(Dispatchers.Main) { chat.handedOver(run.id) }
-            return "The user did not run it." to false
+            return Reply("The user did not run it.")
         }
         val done: Run? = withTimeoutOrNull(wait * 1000L) { runs.await(run.id) { it.over } }
         withContext(Dispatchers.Main) { if (done != null) chat.handedOver(run.id) else chat.stoppedWaiting(run.id) }
         val text = withContext(Dispatchers.IO) { Report.forTool(runs, runs[run.id] ?: decided, null, 200) }
         val note = if (done == null) "\nStill running. You will be told when it ends; read_run shows more meanwhile." else ""
-        return text + note to false
+        return Reply(text + note)
+    }
+
+    /** Stop means stop: nothing of the agent's goes on touching the phone, and it has to ask again. */
+    private fun stopControl(c: Chat) {
+        if (phoneTools.stop(c.meta.id)) Control.kill()
+        if (c.busy) Control.askAgain()
     }
 
     override suspend fun call(session: String, argv: List<String>): Pair<Int, String> {

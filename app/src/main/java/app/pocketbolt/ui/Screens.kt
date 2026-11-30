@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import app.pocketbolt.Agent
 import app.pocketbolt.AppState
 import app.pocketbolt.BuildConfig
+import app.pocketbolt.control.Control
 import app.pocketbolt.runs.RunState
 import app.pocketbolt.runs.Target
 import kotlinx.coroutines.launch
@@ -111,6 +112,12 @@ fun SetupScreen(state: AppState, storage: Boolean, onDone: () -> Unit) {
                     if (Build.VERSION.SDK_INT >= 33) notify.launch(Manifest.permission.POST_NOTIFICATIONS) else ctx.startActivity(notifications(ctx.packageName))
                 }
             }
+        }
+
+        var how by remember { mutableStateOf(false) }
+        if (how && !Control.on) HowToStart { how = false }
+        Step(6, "Phone control", Control.on, "Lets agents change Android's settings, manage apps, see the screen and use other apps for you. Android wants it started from a computer, once after each restart of the phone.") {
+            SmallButton("How to start it", filled = true) { how = true }
         }
 
         if (state.anyReady) SmallButton("Start", filled = true, onClick = onDone)
@@ -258,6 +265,7 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modif
                 a.installRun?.let { all[it] }?.let { Box(Modifier.padding(12.dp)) { RunCard(it.id, showCommand = false) } }
             }
         }
+        PhoneControl()
         Section("This phone") {
             Setting("All files access", if (storage) "On: agents can read and change shared storage" else "Off: agents only see this app's own files", good = storage) {
                 SmallButton(if (storage) "Change" else "Allow") { open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}"))) }
@@ -303,7 +311,7 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, modif
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
+internal fun Section(title: String, content: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column {
         Text(title, Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp), style = MaterialTheme.typography.titleSmall, color = c.primary)
@@ -312,7 +320,7 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Setting(title: String, text: String, good: Boolean = true, control: @Composable () -> Unit) {
+internal fun Setting(title: String, text: String, good: Boolean = true, control: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {

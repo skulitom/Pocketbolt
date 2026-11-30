@@ -11,7 +11,7 @@ plugins {
 val signing = file(System.getenv("POCKETBOLT_SIGNING") ?: "${System.getProperty("user.home")}/.android/pocketbolt-release.properties")
     .takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
-val version = providers.gradleProperty("appVersion").orNull ?: "0.3.2"
+val version = providers.gradleProperty("appVersion").orNull ?: "0.4.0"
 
 android {
     namespace = "app.pocketbolt"

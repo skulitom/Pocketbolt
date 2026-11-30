@@ -10,6 +10,7 @@
  engine/   Engine ◀── stream-json / JSON-RPC ─────▶ claude, codex, agy
                           pipes                        │ stdio MCP
  bridge/   unix socket ◀───────────────────────────── pocketbolt-bridge, phone, open-url
+ control/  phone_shell, phone_screen ── binder ─────▶ Main: a process of adb's user, outside the app
  runs/     every command ── pty ──────────────────▶ bash -c …
               │                        └ or Android's /system/bin/sh, without proot
               └─ /pocketbolt/runs/<id>/run.json, output.log   (readable from the guest)
@@ -66,6 +67,34 @@ wherever it applies, never a starting point. It is not a CLI's skip-all-checks f
 CLI runs in its asking mode, and `Chat` answers "allow". Questions only a person can answer
 (a choice, a go-ahead for a plan) still wait for them.
 
+**Phone control: adb's rights, and nothing but adb can start it.** Android gives an app no way
+to change settings, manage other apps, read the screen or touch it. adb has all of that. So
+`control/Main.kt`, a class in the APK, is started by a person over adb (`app_process`, as scrcpy
+and Shizuku do), detaches, and stays until the phone restarts. There is no port to find and no
+Wi-Fi involved. It hands a binder to the app's own process through a content provider that
+Android resolves, finds the app again when it restarts, and becomes the new version of itself
+when the app is updated. The command a person types loads the installed APK and no other file:
+a script in storage could have been changed by an agent.
+
+**Who may use it is decided in the app, in one place.** Agents run as the app's uid, but in other
+processes, and the binder is in none of them; they get there by asking (`phone_shell` and
+`phone_screen`, `control/PhoneTools.kt`), and the CLIs' own permission modes play no part. It is
+there by default, and follows the chat's mode: in Auto an agent looks things up by itself
+(`Lookup`: a short list of commands, with no way to chain another) and asks before it changes
+something or looks at the screen; the person can let agents go ahead for half an hour. In full
+access it asks once, until the phone restarts. What cannot be undone, speaks to others, costs
+money or widens an agent's rights is asked about every time (`Grave`): a guard against slips, not
+against a command written to get past it. These answers are kept in memory, here and in `Main`,
+never in a file. The quick button of a notification never gives it.
+
+**What agents inject does not work Pocketbolt.** Android marks injected touches and keys with the
+virtual keyboard's device id, whatever they claim. While phone control is on, the activity drops
+them, so an agent that taps its way through the phone cannot press its own Allow.
+
+**A command that ends is gone.** `Main` makes itself the reaper of whatever its commands leave
+behind, runs one at a time, and kills what is left when it ends, runs out of time, is stopped, or
+the app goes away.
+
 **Connectors are off.** A Claude account's connectors (mail, drive, calendar) would
 attach to every chat, at a large cost in context, and would put a mailbox within reach
 of an agent that is reading arbitrary files. Settings has a switch.
@@ -115,8 +144,13 @@ agent is doing something, not while the next move is a tap.
 
 ## Limits worth knowing
 
-- Not root. Other apps' private data is out of reach, including `/sdcard/Android/data`.
-  An adb-level target (Shizuku or wireless debugging) would be a new `Target`.
+- Not root. Other apps' private data is out of reach, with phone control too.
+- Phone control ends when the phone restarts, and whenever Android restarts its adb service:
+  when USB debugging is turned off, and on some phones when the USB mode is changed. Android
+  ends everything that service ever started, and leaves no way out of its control group. Makers keep some
+  things from adb as well: Xiaomi wants "USB debugging (Security settings)" for touches and
+  permissions, and refuses to remove some of its own apps. Screens that apps mark as secure come
+  out black.
 - `--kill-on-exit`: when a command's main process ends, whatever it left in the
   background ends too.
 - Android 12+ kills child processes beyond 32 across all apps ("phantom processes").
@@ -140,6 +174,14 @@ agent is doing something, not while the next move is a tap.
 - With "All files access", an agent can change the person's real files. In the default
   mode, Auto, it does so without asking; only the maker's reviewer stands in between.
   "Ask first" is one menu away, per agent.
+- Within the half hour, or with full access, an agent with phone control can do what anyone
+  holding the unlocked phone and an adb cable could: read messages on the screen, type, send.
+  That includes ways around the guards above that take some doing, such as accessibility actions
+  from a program of its own. What it reads may try to talk it into something. The answer to that
+  is not to give it more than the task needs.
+- An agent can change the app's private files (see above), and so a chat's mode. That alone gives
+  it no phone control: the person's answer is not in a file. But after "Stop asking", a chat that
+  an agent has put into full access counts as one, once the app has restarted.
 - The debug build has two adb-only receivers: `DebugExec` runs a script inside the
   app, `DebugUi` presses Pocketbolt's own buttons. Both require
   `android.permission.DUMP`, which only adb and the system hold, and both are absent

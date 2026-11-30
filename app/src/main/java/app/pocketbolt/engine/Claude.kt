@@ -108,7 +108,7 @@ class ClaudeEngine(private val guest: Guest, private val opts: LaunchOptions) : 
             // Otherwise every chat gets the account's connectors (mail, calendar, drive):
             // some 55k tokens of tools, in reach of an agent that reads arbitrary files.
             if (!opts.connectors) add("--strict-mcp-config")
-            // Safe without asking: suggest_command waits for the person's tap, the rest only read run logs.
+            // Safe without asking: suggest_command and the phone_ tools ask the person themselves, the rest only read run logs.
             addAll(listOf("--allowedTools", "mcp__pocketbolt"))
             addAll(listOf("--append-system-prompt", opts.briefing))
             if (guest.hasStorageAccess()) addAll(listOf("--add-dir", "/sdcard"))
@@ -481,11 +481,13 @@ internal object Describe {
         "mcp__pocketbolt__suggest_command" -> "Suggest a command"
         "mcp__pocketbolt__read_run" -> "Read the output of ${i.s("id")}"
         "mcp__pocketbolt__list_runs" -> "List recent commands"
+        "mcp__pocketbolt__phone_shell" -> i.s("why")?.ifBlank { null } ?: "Run a command on the phone"
+        "mcp__pocketbolt__phone_screen" -> "Look at the screen"
         else -> tool.removePrefix("mcp__").replace("__", ": ")
     }
 
     fun detail(tool: String, i: JsonObject): String = when (tool) {
-        "Bash" -> i.s("command").orEmpty()
+        "Bash", "mcp__pocketbolt__phone_shell" -> i.s("command").orEmpty()
         "Edit" -> (i.s("old_string").orEmpty().lines().joinToString("\n") { "- $it" }) + "\n" +
             (i.s("new_string").orEmpty().lines().joinToString("\n") { "+ $it" })
         "Write" -> i.s("content").orEmpty()

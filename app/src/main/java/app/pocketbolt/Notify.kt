@@ -84,10 +84,11 @@ object Notify {
         val shown = visible(a.detail)
         val plain = a.questions.isEmpty() && a.tool != "ExitPlanMode"
         post(
-            ctx, id(c.meta.id), if (plain) "Allow this?" else if (a.questions.isEmpty()) "A plan is ready" else a.questions.first().text,
-            if (plain) listOf(shown, a.title).filter { it.isNotBlank() }.distinct().joinToString("\n\n") else a.title, ALERT, open(ctx, c.meta.id),
+            ctx, id(c.meta.id), if (a.tool == Chat.PHONE) "Let it control the phone?" else if (plain) "Allow this?" else if (a.questions.isEmpty()) "A plan is ready" else a.questions.first().text,
+            if (plain) listOf(shown, if (a.tool == Chat.PHONE && a.title.isNotBlank()) "It says: " + a.title else a.title).filter { it.isNotBlank() }.distinct().joinToString("\n\n") else a.title, ALERT, open(ctx, c.meta.id),
             if (!plain) emptyList() else listOfNotNull(
-                if (fits(shown)) action(ctx, "Allow", ActionReceiver.ALLOW, c.meta.id, a.id, unlocked = true) else null,
+                // Control of the whole phone is never given from a notification.
+                if (fits(shown) && a.tool != Chat.PHONE) action(ctx, "Allow", ActionReceiver.ALLOW, c.meta.id, a.id, unlocked = true) else null,
                 action(ctx, "Deny", ActionReceiver.DENY, c.meta.id, a.id),
             ),
         )
@@ -138,7 +139,7 @@ class ActionReceiver : BroadcastReceiver() {
             STOP -> c.interrupt()
             RUN -> s.runs.start(item)
             SKIP -> s.runs.dismiss(item)
-            ALLOW, DENY -> c.items.firstOrNull { it is Item.Ask && it.id == item && it.answer.isEmpty() }?.let { a ->
+            ALLOW, DENY -> c.items.firstOrNull { it is Item.Ask && it.id == item && it.answer.isEmpty() && (i.action == DENY || it.tool != Chat.PHONE) }?.let { a ->
                 if (i.action == ALLOW) c.answer(a as Item.Ask, Answer.Allow, "Allowed") else c.answer(a as Item.Ask, Answer.Deny("The user declined this."), "Denied")
             }
         }

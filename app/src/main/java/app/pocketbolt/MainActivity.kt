@@ -2,6 +2,9 @@ package app.pocketbolt
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -58,6 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
+import app.pocketbolt.control.Control
 import app.pocketbolt.ui.ActivityView
 import app.pocketbolt.ui.ChatScreen
 import app.pocketbolt.ui.ChatsDrawer
@@ -120,6 +124,20 @@ class MainActivity : ComponentActivity() {
             screen = Screen.CHAT
         }
     }
+
+    /**
+     * While agents can inject touches and keys, injected ones do not work Pocketbolt itself: an agent
+     * that taps its way through the phone must not get to press its own Allow. Android gives whatever
+     * is injected this device id, whatever it claims to be. Back, and what a keyboard app types, pass.
+     */
+    private fun injected(device: Int) = Control.on && device == KeyCharacterMap.VIRTUAL_KEYBOARD
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean = injected(e.deviceId) || super.dispatchTouchEvent(e)
+
+    override fun dispatchGenericMotionEvent(e: MotionEvent): Boolean = injected(e.deviceId) || super.dispatchGenericMotionEvent(e)
+
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean =
+        (injected(e.deviceId) && e.keyCode != KeyEvent.KEYCODE_BACK && e.flags and KeyEvent.FLAG_SOFT_KEYBOARD == 0) || super.dispatchKeyEvent(e)
 
     override fun onResume() {
         super.onResume()

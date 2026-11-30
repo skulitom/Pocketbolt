@@ -121,6 +121,8 @@ class Chat(
     private val onLearn: (Chat, EngineEvent) -> Unit,
     private val onAsk: (Chat, Item.Ask) -> Unit,
     private val onTurnEnd: (Chat, String?) -> Unit,
+    /** The person pressed Stop, or the process is ended: whatever else runs for this chat ends too. */
+    private val onStop: (Chat) -> Unit = {},
 ) {
     var meta by mutableStateOf(meta)
         private set
@@ -398,12 +400,29 @@ class Chat(
         for (i in items.indices) {
             val t = items[i]
             if (t is Item.Tool && !t.done) items[i] = t.copy(done = true)
-            if (t is Item.Ask && t.answer.isEmpty()) items[i] = t.copy(answer = "Not answered")
+            if (t is Item.Ask && t.answer.isEmpty()) {
+                items[i] = t.copy(answer = "Not answered")
+                own.remove(t.id)?.complete(Answer.Deny("The user did not answer."))
+            }
         }
     }
 
-    /** A question only the person can answer stays theirs, whatever the mode: a choice, or a go-ahead for a plan. */
-    private fun allowable(tool: String, plain: Boolean) = plain && tool != "AskUserQuestion" && tool != "ExitPlanMode"
+    /** A question only the person can answer stays theirs, whatever the mode: a choice, a go-ahead for a plan, or the phone itself. */
+    private fun allowable(tool: String, plain: Boolean) = plain && tool != "AskUserQuestion" && tool != "ExitPlanMode" && tool != PHONE
+
+    /** Questions Pocketbolt asks, not the agent. */
+    private val own = HashMap<String, CompletableDeferred<Answer>>()
+
+    /** Puts a card into the chat, and waits for its answer. */
+    suspend fun askPerson(title: String, detail: String, canAllowSession: Boolean): Answer {
+        val ask = Item.Ask("own-" + java.util.UUID.randomUUID(), PHONE, title, detail, canAllowSession)
+        val reply = CompletableDeferred<Answer>()
+        own[ask.id] = reply
+        items += ask
+        onAsk(this, ask)
+        changed()
+        return reply.await()
+    }
 
     private fun toQ(q: Question) = Q(q.text, q.header, q.options.map { it.label to it.hint }, q.multi)
 
@@ -411,13 +430,15 @@ class Chat(
         val at = items.indexOfLast { it is Item.Ask && it.id == ask.id }
         if (at < 0 || (items[at] as Item.Ask).answer.isNotEmpty()) return
         items[at] = ask.copy(answer = label)
-        engine?.answer(ask.id, a)
+        own.remove(ask.id)?.complete(a) ?: engine?.answer(ask.id, a)
         changed()
     }
 
     /** Asks the agent to stop. One that does not react within seconds is ended: Stop has to mean stop. */
     fun interrupt() {
         leaveOnOffer()
+        onStop(this)
+        for (a in items.filter { it is Item.Ask && it.id in own && it.answer.isEmpty() }) answer(a as Item.Ask, Answer.Deny("The user stopped you."), "Stopped")
         val e = engine ?: return
         // Asked a second time: no more waiting.
         if (System.currentTimeMillis() - askedToStop < STOP_MS) return sleep().also { changed() }
@@ -477,6 +498,7 @@ class Chat(
         feed = null
         leaveOnOffer()
         waiting.clear()
+        onStop(this)
         e.close()
         if (busy) {
             busy = false
@@ -565,11 +587,14 @@ class Chat(
 
     fun file() = ChatFile(meta, items.toList(), blockRuns.toMap())
 
-    private companion object {
-        const val MAX_KEPT = 20_000
-        const val IDLE_MS = 4 * 60_000L
-        const val STOP_MS = 7_000L
-        const val OPEN_MS = 90_000L
-        const val STUCK_MS = 10 * 60_000L
+    companion object {
+        /** The "tool" of a question about controlling the phone. */
+        const val PHONE = "phone_control"
+
+        private const val MAX_KEPT = 20_000
+        private const val IDLE_MS = 4 * 60_000L
+        private const val STOP_MS = 7_000L
+        private const val OPEN_MS = 90_000L
+        private const val STUCK_MS = 10 * 60_000L
     }
 }

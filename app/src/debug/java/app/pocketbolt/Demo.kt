@@ -81,6 +81,25 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
                 if ("hang" in t) { hung = true; delay(3_600_000) }
                 if ("ponder" in t) { for (r in 1..8) think("$k", "Round $r. The audiobooks are in several folders, some of them twice with other names. I could compare sizes first, which is quick, and hash only the files of the same size, which saves reading fifty gigabytes over a slow path. ", false); e(EngineEvent.TextDone("t$k", "Compared the options at length.", true)) }
                 if ("live" in t) { val id = "live$k"; e(EngineEvent.ToolStart(id, "Bash", "Hash the audiobooks", "find /sdcard/Download -name '*.m4b' -exec md5sum {} +")); var o = ""; for (r in 1..14) { o += "%032x  /sdcard/Download/Book $r.m4b\n".format(r * 7919L); e(EngineEvent.ToolOutput(id, o)); delay(900) }; e(EngineEvent.ToolEnd(id, o, false)) }
+                if (t.startsWith("sh ")) {
+                    // Phone control, with whatever command the message has.
+                    for (c in text.drop(3).split(";;")) {
+                        val id = "ph${System.nanoTime()}"
+                        e(EngineEvent.ToolStart(id, "mcp__pocketbolt__phone_shell", "Run a command on the phone", c))
+                        val r = Demo.app.state.tool(opts.session, "phone_shell", buildJsonObject { put("command", c.trim()); put("why", "Shows how the app is set up. Changes nothing."); put("seconds", 20) })
+                        e(EngineEvent.ToolEnd(id, r.text, r.error))
+                        say("$k$id", (if (r.error) "Refused or failed:" else "It said:") + "\n\n```text\n${r.text}\n```")
+                    }
+                    e(EngineEvent.TurnEnd(null, 1.0)); return@launch
+                }
+                if (t.startsWith("look")) {
+                    val id = "ph${System.nanoTime()}"
+                    e(EngineEvent.ToolStart(id, "mcp__pocketbolt__phone_screen", "Look at the screen", ""))
+                    val r = Demo.app.state.tool(opts.session, "phone_screen", buildJsonObject { put("picture", "picture" in t) })
+                    e(EngineEvent.ToolEnd(id, r.text, r.error))
+                    File(Demo.app.filesDir, "screen.txt").writeText(r.text); r.jpeg?.let { File(Demo.app.filesDir, "screen.jpg").writeBytes(it) }
+                    say(k, "Picture: ${r.jpeg?.size ?: 0} bytes. I see:\n\n```text\n${r.text}\n```"); e(EngineEvent.TurnEnd(null, 1.0)); return@launch
+                }
                 if ("echo" in t) { say(k, "I got:\n\n```text\n$text\n```"); e(EngineEvent.TurnEnd(null, 1.0)); return@launch }
                 if ("fail" in t) { delay(500); e(EngineEvent.TurnEnd("You have reached your usage limit. It resets at 01:47.", 0.5)); return@launch }
                 if ("crash" in t) { delay(800); e(EngineEvent.Exited(137, "Killed")); return@launch }
@@ -96,12 +115,12 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
                     if ("suggest" in t) {
                         e(EngineEvent.ToolStart("s$k", "mcp__pocketbolt__suggest_command", "Suggest a command", ""))
                         val long = "long" in t
-                        val (r, _) = Demo.app.state.tool(opts.session, "suggest_command", buildJsonObject {
+                        val r = Demo.app.state.tool(opts.session, "suggest_command", buildJsonObject {
                             put("command", if ("short" in t) "df -h /sdcard" else if (long) "for i in $(seq 1 60); do echo \"line \$i of the output of a command that says a lot\"; done" else "du -sh /sdcard/* 2>/dev/null | sort -rh | head -8")
                             put("why", if (long) "Prints sixty lines." else "Shows the eight biggest folders. Read-only.")
                             put("target", "android")
                         })
-                        say(k, "The command is done. ${r.lineSequence().first().substringBefore('.')}: the biggest folder is `DCIM`.")
+                        say(k, "The command is done. ${r.text.lineSequence().first().substringBefore('.')}: the biggest folder is `DCIM`.")
                     } else say(k, if ("long" in t) LONG else ANSWER)
                 }
                 e(EngineEvent.TurnEnd(null, 3.0))

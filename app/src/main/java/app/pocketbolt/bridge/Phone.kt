@@ -13,6 +13,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import android.provider.Settings
 import android.webkit.MimeTypeMap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,12 +64,13 @@ class Phone(private val app: Application, private val guest: Guest) {
             }
             "scan" -> scan(rest)
             "apps" -> 0 to apps()
+            "settings" -> settings(rest.firstOrNull() ?: "main", rest.getOrElse(1) { "" })
             "update" -> 0 to withContext(Dispatchers.Main) { app.appState.updater.check() }
             else -> usage()
         }
     }
 
-    private fun usage() = 64 to "usage: phone info | open <path|url> | share <path>... | copy <text> | notify <text> | scan <path>... | apps | update"
+    private fun usage() = 64 to "usage: phone info | open <path|url> | share <path>... | copy <text> | notify <text> | scan <path>... | apps | settings [<page> [<package>]] | update"
 
     private suspend fun ask(title: String, text: String): Boolean {
         if (!onScreen) return false
@@ -131,6 +133,22 @@ class Phone(private val app: Application, private val guest: Guest) {
         return launch(Intent.createChooser(send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
     }
 
+    /** A page of Android's settings, for the person to change something on it. */
+    private suspend fun settings(page: String, pkg: String): Pair<Int, String> {
+        val action = PAGES[page] ?: return 64 to "usage: phone settings [<page> [<package>]]   pages: ${PAGES.keys.joinToString(", ")}"
+        val perApp = page in PER_APP
+        if (perApp && pkg.isEmpty()) return 64 to "usage: phone settings $page <package>"
+        val label = if (pkg.isEmpty()) "" else try {
+            app.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)) }.toString()
+        } catch (_: Exception) {
+            pkg
+        }
+        if (!ask("Open this page of the settings?", page.replace('-', ' ') + if (perApp) ": $label" else "")) return refused
+        val i = Intent(action)
+        if (page == "notifications") i.putExtra(Settings.EXTRA_APP_PACKAGE, pkg) else if (perApp) i.data = Uri.fromParts("package", pkg, null)
+        return launch(i).let { (code, text) -> if (code == 0) 0 to "Opened. The user changes it there; you cannot see it." else code to text }
+    }
+
     private suspend fun launch(i: Intent): Pair<Int, String> = withContext(Dispatchers.Main) {
         try {
             app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
@@ -181,5 +199,35 @@ class Phone(private val app: Application, private val guest: Guest) {
             network: $net
             shared storage: ${if (guest.hasStorageAccess()) "readable and writable at /sdcard" else "no access"}
         """.trimIndent()
+    }
+
+    private companion object {
+        val PER_APP = setOf("app", "notifications")
+        val PAGES = linkedMapOf(
+            "main" to Settings.ACTION_SETTINGS,
+            "app" to Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            "notifications" to Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+            "apps" to Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS,
+            "default-apps" to Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS,
+            "all-files-access" to Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION,
+            "usage-access" to Settings.ACTION_USAGE_ACCESS_SETTINGS,
+            "notification-access" to Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS,
+            "display-over-apps" to Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            "battery" to Intent.ACTION_POWER_USAGE_SUMMARY,
+            "battery-optimization" to Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS,
+            "storage" to Settings.ACTION_INTERNAL_STORAGE_SETTINGS,
+            "data-usage" to Settings.ACTION_DATA_USAGE_SETTINGS,
+            "network" to Settings.ACTION_WIRELESS_SETTINGS,
+            "bluetooth" to Settings.ACTION_BLUETOOTH_SETTINGS,
+            "display" to Settings.ACTION_DISPLAY_SETTINGS,
+            "sound" to Settings.ACTION_SOUND_SETTINGS,
+            "privacy" to Settings.ACTION_PRIVACY_SETTINGS,
+            "security" to Settings.ACTION_SECURITY_SETTINGS,
+            "location" to Settings.ACTION_LOCATION_SOURCE_SETTINGS,
+            "accessibility" to Settings.ACTION_ACCESSIBILITY_SETTINGS,
+            "date" to Settings.ACTION_DATE_SETTINGS,
+            "developer" to Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,
+            "about" to Settings.ACTION_DEVICE_INFO_SETTINGS,
+        )
     }
 }

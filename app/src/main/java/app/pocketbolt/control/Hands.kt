@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -81,9 +82,11 @@ class Hands : AccessibilityService() {
                 "clickable" to "${i.isClickable}", "checkable" to "${i.isCheckable}", "checked" to "${i.isChecked}", "editable" to "${i.isEditable}",
                 "long-clickable" to "${i.isLongClickable}", "scrollable" to "${i.isScrollable}", "password" to "${i.isPassword}", "focused" to "${i.isFocused}",
                 "selected" to "${i.isSelected}", "enabled" to "${i.isEnabled}", "bounds" to "[${r.left},${r.top}][${r.right},${r.bottom}]",
+                "id" to i.viewIdResourceName?.substringAfterLast('/').orEmpty(), "actions" to i.actionList.mapNotNull { it.label?.toString() }.joinToString("; "),
             ),
             parent,
         )
+        n.info = i
         for (k in 0 until i.childCount) {
             val c = i.getChild(k) ?: continue
             if (c.isVisibleToUser) node(c, n, count)?.let { n.kids += it }
@@ -127,11 +130,25 @@ class Hands : AccessibilityService() {
 
     /** From one point to another, or on one point. False if Android did not let it through. */
     suspend fun stroke(x: Int, y: Int, x2: Int = x, y2: Int = y, ms: Long = 60): Boolean {
-        val done = CompletableDeferred<Boolean>()
         val path = Path().apply { moveTo(x.toFloat(), y.toFloat()); if (x != x2 || y != y2) lineTo(x2.toFloat(), y2.toFloat()) }
+        return send(GestureDescription.StrokeDescription(path, 0, ms))
+    }
+
+    /** Holds, moves and lets go, as one picks up an icon. False if Android did not let it through. */
+    suspend fun drag(x: Int, y: Int, x2: Int, y2: Int): Boolean {
+        val still = GestureDescription.StrokeDescription(Path().apply { moveTo(x.toFloat(), y.toFloat()); lineTo(x + 1f, y.toFloat()) }, 0, HOLD_MS, true)
+        val move = still.continueStroke(Path().apply { moveTo(x + 1f, y.toFloat()); lineTo(x2.toFloat(), y2.toFloat()) }, 0, MOVE_MS, true)
+        // Launchers decide what is meant while the icon rests over something.
+        val rest = move.continueStroke(Path().apply { moveTo(x2.toFloat(), y2.toFloat()); lineTo(x2 + 1f, y2.toFloat()) }, 0, REST_MS, false)
+        for (s in listOf(still, move, rest)) if (!send(s)) return false
+        return true
+    }
+
+    private suspend fun send(s: GestureDescription.StrokeDescription): Boolean {
+        val done = CompletableDeferred<Boolean>()
         Control.touching()
         val sent = dispatchGesture(
-            GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, ms)).build(),
+            GestureDescription.Builder().addStroke(s).build(),
             object : GestureResultCallback() {
                 override fun onCompleted(g: GestureDescription?) {
                     done.complete(true)
@@ -143,20 +160,60 @@ class Hands : AccessibilityService() {
             },
             null,
         )
-        val ok = sent && withTimeoutOrNull(ms + 4_000) { done.await() } == true
+        val ok = sent && withTimeoutOrNull(s.duration + 4_000) { done.await() } == true
         Control.touching()
         return ok
     }
 
+    // The same, done to a thing rather than at a place.
+
+    private fun working(n: Node, flag: String): AccessibilityNodeInfo? = generateSequence(n) { it.parent }.firstOrNull { it.yes(flag) }?.info as? AccessibilityNodeInfo
+
+    internal suspend fun click(n: Node): Boolean {
+        Control.touching()
+        return working(n, "clickable")?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true || stroke((n.box[0] + n.box[2]) / 2, (n.box[1] + n.box[3]) / 2)
+    }
+
+    internal suspend fun longClick(n: Node): Boolean {
+        Control.touching()
+        return working(n, "long-clickable")?.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK) == true || stroke((n.box[0] + n.box[2]) / 2, (n.box[1] + n.box[3]) / 2, ms = 800)
+    }
+
+    /** One of the actions an app offers for a thing, by its name. */
+    internal fun action(n: Node, name: String): Boolean {
+        Control.touching()
+        val i = n.info as? AccessibilityNodeInfo ?: return false
+        val a = i.actionList.firstOrNull { it.label?.toString().equals(name, ignoreCase = true) } ?: return false
+        return i.performAction(a.id)
+    }
+
+    internal suspend fun typeInto(n: Node, text: String, enter: Boolean): String? {
+        val f = n.info as? AccessibilityNodeInfo ?: return "That field is not there any more."
+        if (f.isPassword) return PASSWORD
+        // Some apps take what is typed only from a field that somebody went into.
+        if (!f.isFocused) {
+            Control.touching()
+            if (!f.performAction(AccessibilityNodeInfo.ACTION_CLICK)) f.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            delay(450)
+            f.refresh()
+        }
+        return fill(f, text, enter)
+    }
+
     /** Null if it was typed, or why not. */
-    fun type(text: String, enter: Boolean): String? {
-        val f = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+    suspend fun type(text: String, enter: Boolean): String? = fill(findFocus(AccessibilityNodeInfo.FOCUS_INPUT), text, enter)
+
+    private suspend fun fill(f: AccessibilityNodeInfo?, text: String, enter: Boolean): String? {
         if (f == null || !f.isEditable) return "No text field has the focus. Tap one first."
         if (f.packageName == packageName) return OWN
-        if (f.isPassword) return "That is a password field. The user types there, not you."
+        if (f.isPassword) return PASSWORD
         Control.touching()
         if (!f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) })) return "That field does not take text."
-        if (enter) f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        if (enter) {
+            delay(150)
+            f.refresh()
+            f.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+        }
         return null
     }
 
@@ -170,7 +227,11 @@ class Hands : AccessibilityService() {
     }
 
     companion object {
+        private const val HOLD_MS = 700L
+        private const val MOVE_MS = 700L
+        private const val REST_MS = 900L
         private const val MAX_NODES = 4_000
+        const val PASSWORD = "That is a password field. The user types there, not you."
         const val OWN = "That is Pocketbolt itself, which you cannot work from here. Open the app you need first."
         val KEYS = mapOf(
             "back" to GLOBAL_ACTION_BACK, "home" to GLOBAL_ACTION_HOME, "recents" to GLOBAL_ACTION_RECENTS,

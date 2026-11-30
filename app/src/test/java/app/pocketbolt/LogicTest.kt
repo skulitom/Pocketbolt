@@ -1,6 +1,7 @@
 package app.pocketbolt
 
 import app.pocketbolt.bridge.Mcp
+import app.pocketbolt.bridge.MiuiBackup
 import app.pocketbolt.bridge.Reply
 import app.pocketbolt.control.Grave
 import app.pocketbolt.control.GraveTouch
@@ -321,6 +322,127 @@ class PhoneControlTest {
     @Test fun noScreenNoList() {
         assertNull(ScreenText.list("ERROR: could not get idle state."))
         assertNull(ScreenText.list(""))
+    }
+}
+
+class MiuiBackupTest {
+    private fun header(name: String, size: Int, type: Char = '0'): ByteArray {
+        val b = ByteArray(512)
+        fun put(at: Int, t: String) = t.toByteArray().copyInto(b, at)
+        put(0, name); put(100, "0000600\u0000"); put(124, "%011o\u0000".format(size)); put(136, "00000000000\u0000"); b[156] = type.code.toByte()
+        put(257, "ustar\u000000"); put(148, "        ")
+        put(148, "%06o\u0000 ".format(b.sumOf { it.toInt() and 0xff }))
+        return b
+    }
+
+    private fun tar(vararg files: Pair<String, ByteArray>): ByteArray {
+        val o = java.io.ByteArrayOutputStream()
+        for ((n, d) in files) {
+            if (n.length > 99) { // a long name comes first, as pax
+                val rec = " path=$n\n".let { r -> "${r.length + 3}$r" }.toByteArray()
+                o.write(header("pax", rec.size, 'x')); o.write(rec); o.write(ByteArray((512 - rec.size % 512) % 512))
+            }
+            o.write(header(n.take(99), d.size)); o.write(d); o.write(ByteArray((512 - d.size % 512) % 512))
+        }
+        o.write(ByteArray(1024))
+        return o.toByteArray()
+    }
+
+    private val db = ByteArray(5000) { (it * 7).toByte() }
+    private val long = "apps/com.mi.android.globallauncher/f/" + "a".repeat(120)
+    private val files = arrayOf("apps/l/_manifest" to "1\nx\n".toByteArray(), "apps/l/db/launcher.db" to db, long to "deep".toByteArray(), "apps/l/sp/prefs.xml" to "<map/>".toByteArray())
+
+    private fun bak(packed: Boolean, crypt: String = "none", xiaomi: Boolean = true): File = File.createTempFile("pocketbolt", ".bak").apply {
+        deleteOnExit()
+        val t = tar(*files)
+        writeBytes(
+            ((if (xiaomi) "MIUI BACKUP\n2\ncom.mi.android.globallauncher Home screen\n-1\n0\n" else "") + "ANDROID BACKUP\n5\n${if (packed) 1 else 0}\n$crypt\n").toByteArray() +
+                if (packed) java.io.ByteArrayOutputStream().also { o -> java.util.zip.DeflaterOutputStream(o).use { it.write(t) } }.toByteArray() else t,
+        )
+    }
+
+    private fun temp() = File.createTempFile("pocketbolt", ".x").apply { deleteOnExit() }
+
+    @Test fun listsAndReads() = listOf(true, false).forEach { packed ->
+        val f = bak(packed, xiaomi = packed)
+        assertEquals(files.map { it.first to it.second.size.toLong() }, MiuiBackup.list(f).filter { it.type == '0' }.map { it.name to it.size })
+        val to = temp()
+        assertTrue(MiuiBackup.get(f, "apps/l/db/launcher.db", to))
+        assertTrue(db.contentEquals(to.readBytes()))
+        assertTrue(MiuiBackup.get(f, long, to))
+        assertEquals("deep", to.readText())
+        assertFalse(MiuiBackup.get(f, "apps/l/db/nope", to))
+    }
+
+    @Test fun replacesOneFileAndNothingElse() = listOf(true, false).forEach { packed ->
+        val f = bak(packed)
+        for (n in listOf(0, 1, 511, 512, 513, 9000)) {
+            val with = temp().apply { writeBytes(ByteArray(n) { 9 }) }
+            val to = temp()
+            assertTrue(MiuiBackup.put(f, "apps/l/db/launcher.db", with, to))
+            assertEquals(files.map { it.first to if (it.second === db) n.toLong() else it.second.size.toLong() }, MiuiBackup.list(to).filter { it.type == '0' }.map { it.name to it.size })
+            val out = temp()
+            for ((name, data) in files) {
+                assertTrue(MiuiBackup.get(to, name, out))
+                assertTrue(name, (if (data === db) with.readBytes() else data).contentEquals(out.readBytes()))
+            }
+            assertTrue(to.readBytes().copyOf(11).contentEquals("MIUI BACKUP".toByteArray()))
+        }
+    }
+
+    @Test fun puttingTheSameBackChangesNothing() {
+        val f = bak(packed = false)
+        val with = temp().apply { writeBytes(db) }
+        val to = temp()
+        assertTrue(MiuiBackup.put(f, "apps/l/db/launcher.db", with, to))
+        assertTrue(f.readBytes().contentEquals(to.readBytes()))
+    }
+
+    @Test fun refuses() {
+        val to = temp()
+        fun fails(f: File) = try { MiuiBackup.list(f); false } catch (_: java.io.IOException) { true }
+        assertTrue(fails(bak(false, crypt = "AES-256")))
+        assertTrue(fails(temp().apply { writeText("hello\nworld") }))
+        assertTrue(fails(temp().apply { writeBytes(ByteArray(0)) }))
+        val damaged = bak(false).apply { writeBytes(readBytes().also { it[150] = (it[150] + 1).toByte() }) }
+        assertTrue(MiuiBackup.run(listOf("list", "x")) { damaged }.first != 0)
+        val f = bak(true)
+        assertFalse(MiuiBackup.put(f, "nope", to, File(to.path + "2")))
+        assertFalse(File(to.path + "2").exists())
+        // The old backup is what to go back to: it is never written over.
+        assertEquals(1, MiuiBackup.run(listOf("put", "a", "apps/l/db/launcher.db", "b", "c")) { if (it == "a") f else to }.first)
+    }
+}
+
+class ByNameTest {
+    private fun n(text: String, box: String, vararg more: Pair<String, String>, kids: List<Node> = emptyList()) =
+        Node(mapOf("text" to text, "bounds" to box, "class" to "android.view.View", "package" to "p", *more), null).also { it.kids += kids }
+
+    private val top = listOf(
+        n(
+            "", "[0,0][720,1600]",
+            kids = listOf(
+                n("Clock", "[0,100][100,200]", "clickable" to "true"), n("Clock widget", "[0,300][100,400]", "clickable" to "true"),
+                n("", "[0,500][720,600]", "clickable" to "true", kids = listOf(n("Notifications", "[10,510][300,540]"), n("Off", "[10,550][300,590]"))),
+                n("Delete", "[0,700][100,800]"), n("Delete", "[0,700][200,820]", "clickable" to "true"),
+                n("Gmail", "[0,900][100,1000]", "clickable" to "true"), n("Gmail", "[300,900][400,1000]", "clickable" to "true"),
+                n("Cartella", "[200,1100][400,1150]", "editable" to "true", "id" to "folder_name"), n("Cartella", "[0,1200][100,1300]", "clickable" to "true"),
+            ),
+        ),
+    )
+
+    private fun boxes(name: String, editable: Boolean = false) = ScreenText.find(top, name, editable).map { it.first.box.take(2) }
+
+    @Test fun exactBeforePart() = assertEquals(listOf(listOf(0, 100)), boxes("clock"))
+    @Test fun aPartWillDo() = assertEquals(listOf(listOf(0, 300)), boxes("widget"))
+    @Test fun rowByItsCaption() = assertEquals(listOf(listOf(0, 500)), boxes("Notifications"))
+    @Test fun theButtonNotItsCaption() = assertEquals(1, boxes("Delete").size)
+    @Test fun twoAreTwo() = assertEquals(2, boxes("Gmail").size)
+    @Test fun nothing() = assertTrue(boxes("Wallet").isEmpty())
+    @Test fun fields() {
+        assertEquals(listOf(listOf(200, 1100)), boxes("Cartella", editable = true))
+        assertEquals(listOf(listOf(200, 1100)), boxes("folder_name", editable = true))
+        assertEquals(listOf(listOf(200, 1100)), boxes("#folder_name"))
     }
 }
 

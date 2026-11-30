@@ -92,6 +92,15 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
                     }
                     e(EngineEvent.TurnEnd(null, 1.0)); return@launch
                 }
+                if (t.startsWith("json ")) {
+                    // A phone_touch call as an agent would make it.
+                    val t0 = System.currentTimeMillis()
+                    val id = "pj${System.nanoTime()}"
+                    e(EngineEvent.ToolStart(id, "mcp__pocketbolt__phone_touch", "Use the phone", text.drop(5)))
+                    val r = Demo.app.state.tool(opts.session, "phone_touch", kotlinx.serialization.json.Json.parseToJsonElement(text.drop(5)) as kotlinx.serialization.json.JsonObject)
+                    File(Demo.app.filesDir, "steps.txt").writeText((if (r.error) "ERROR " else "OK ") + (System.currentTimeMillis() - t0) + " ms" + System.lineSeparator() + r.text)
+                    e(EngineEvent.ToolEnd(id, r.text, r.error)); say(k, "Finished."); e(EngineEvent.TurnEnd(null, 1.0)); return@launch
+                }
                 if (t.startsWith("do ")) {
                     // Steps on the phone, by what is written on things: settings app com.x ;; tap Notifications ;; key back
                     var seen = ""

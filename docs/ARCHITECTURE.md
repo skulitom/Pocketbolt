@@ -76,6 +76,19 @@ settings pages. It follows no events, and does nothing unless `PhoneTools` calls
 declared a tool for people with disabilities, because it is not one, so Android's Advanced
 Protection shuts it out. There is nothing in Pocketbolt that turns it on by itself.
 
+**Things by name, and jobs as lists.** A step can say what it is about in words (`ScreenText.find`:
+called exactly that, or the only one whose words contain it; two are an error, never a guess), or
+by an id, and then works the thing itself where its app allows that, with the actions it offers,
+before falling back to a touch. A list of steps is shown and allowed at once, runs in the app
+without the model in between, waits for what each step is about, and stops at the first that does
+not work. In a list things can only be named: a place says nothing to the person who allows it.
+Steps that are asked about every time still are.
+
+**What is closed stays closed.** Launchers guard their layout with a permission for system apps
+(checked on Google's, as adb's uid), so there is no way in without root, and none is tried. A
+backup that the person made is theirs, though: `bridge/MiuiBackup.kt` lists, reads and replaces one
+file in a copy of one of Xiaomi's, byte for byte the same otherwise. The person restores it.
+
 **adb's rights are an extra.** What has no button needs `pm`, `appops` and the like with adb's
 uid. `control/Main.kt`, a class in the APK, is started by a person over adb (`app_process`, as
 scrcpy and Shizuku do), detaches, and stays until the phone restarts. There is no port to find and

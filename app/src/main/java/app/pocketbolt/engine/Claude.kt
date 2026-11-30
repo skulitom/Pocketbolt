@@ -491,7 +491,7 @@ internal object Describe {
             "swipe" -> "Swipe"
             "type" -> "Type “${i.s("text").orEmpty().take(60)}”"
             "key" -> "Press ${i.s("key").orEmpty().replace('_', ' ')}"
-            else -> "Use the phone"
+            else -> if ("steps" in i) "Use the phone, ${i.a("steps").size} steps" else "Use the phone"
         } + (i.s("why")?.ifBlank { null }?.let { ": $it" } ?: "")
         else -> tool.removePrefix("mcp__").replace("__", ": ")
     }

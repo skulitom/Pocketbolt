@@ -64,13 +64,14 @@ class Phone(private val app: Application, private val guest: Guest) {
             }
             "scan" -> scan(rest)
             "apps" -> 0 to apps()
+            "miui-backup" -> withContext(Dispatchers.IO) { MiuiBackup.run(rest, ::file) }
             "settings" -> settings(rest.firstOrNull() ?: "main", rest.getOrElse(1) { "" })
             "update" -> 0 to withContext(Dispatchers.Main) { app.appState.updater.check() }
             else -> usage()
         }
     }
 
-    private fun usage() = 64 to "usage: phone info | open <path|url> | share <path>... | copy <text> | notify <text> | scan <path>... | apps | settings [<page> [<package>]] | update"
+    private fun usage() = 64 to "usage: phone info | open <path|url> | share <path>... | copy <text> | notify <text> | scan <path>... | apps | settings [<page> [<package>]] | miui-backup list|get|put ... | update"
 
     private suspend fun ask(title: String, text: String): Boolean {
         if (!onScreen) return false

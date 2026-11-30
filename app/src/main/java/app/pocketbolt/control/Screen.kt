@@ -9,6 +9,9 @@ import javax.xml.parsers.SAXParserFactory
 /** One thing on the screen, under the names `uiautomator dump` gives its properties. */
 internal class Node(val a: Map<String, String>, val parent: Node?) {
     val kids = ArrayList<Node>()
+
+    /** The thing itself, where it is at hand (an AccessibilityNodeInfo): it can then be worked without touching the screen. */
+    var info: Any? = null
     operator fun get(k: String) = a[k].orEmpty()
     fun yes(k: String) = a[k] == "true"
     val own: String get() = listOf(get("text"), get("content-desc"), get("state")).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" / ")
@@ -67,6 +70,33 @@ internal object ScreenText {
         return lines.take(MAX).joinToString("\n") + if (cut > 0) "\n[$cut more lines: scroll, and look again]" else ""
     }
 
+    /** The things in the list that have words, with those words. */
+    private fun things(n: Node, out: ArrayList<Pair<Node, String>>, told: HashSet<Node>) {
+        val inside = if (n.acts && n.own.isEmpty()) words(n, told) else emptyList()
+        val label = n.own.ifEmpty { inside.joinToString(" | ") }
+        if (n !in told && n.box.size == 4 && (label.isNotEmpty() || n.yes("editable"))) out += n to label
+        for (k in n.kids) things(k, out, told)
+    }
+
+    /**
+     * What somebody means who says [name]: the thing called exactly that, or else the only one whose
+     * words contain it. More than one is an answer too: then they have to say it differently.
+     */
+    fun find(tops: List<Node>, name: String, editable: Boolean = false): List<Pair<Node, String>> {
+        val all = ArrayList<Pair<Node, String>>().also { out -> tops.forEach { things(it, out, HashSet()) } }.filter { !editable || it.first.yes("editable") }
+        val want = name.trim()
+        // What has no words, or the same as something else, can be told by its id.
+        if (want.startsWith("#")) return all(tops, want.drop(1)).distinctBy { it.first.box }
+        fun same(a: String) = a.trim().equals(want, ignoreCase = true)
+        val exact = all.filter { (n, l) -> same(l) || same(n["text"]) || same(n["content-desc"]) || (editable && same(n["id"])) }
+        val hits = exact.ifEmpty { all.filter { (n, l) -> l.contains(want, ignoreCase = true) || (editable && n["id"].contains(want, ignoreCase = true)) } }
+        // A caption and the button it captions are one thing: the button.
+        return hits.filter { it.first.acts }.ifEmpty { hits }.distinctBy { it.first.box }
+    }
+
+    private fun all(tops: List<Node>, id: String): List<Pair<Node, String>> =
+        tops.flatMap { n -> (if (n["id"] == id) listOf(n to label(n).ifEmpty { "#$id" }) else emptyList()) + all(n.kids, id) }
+
     private fun show(n: Node, out: ArrayList<String>, told: HashSet<Node>) {
         val type = n["class"].substringAfterLast('.')
         // What has no words of its own is called by the words inside it.
@@ -81,9 +111,11 @@ internal object ScreenText {
                 if (n["enabled"] == "false") "disabled" else null,
                 if (n.yes("scrollable")) "scrolls" else null,
                 if (!n.acts && label.isNotEmpty()) "text" else null,
+                if (n["id"].isNotEmpty() && (n.yes("editable") || (n.acts && label.isEmpty()))) "#" + n["id"] else null,
             )
             out += "(${(n.box[0] + n.box[2]) / 2},${(n.box[1] + n.box[3]) / 2}) $type" + (if (label.isEmpty()) "" else " \"${label.take(160)}\"") +
-                (if (notes.isEmpty()) "" else " [" + notes.joinToString(", ") + "]")
+                (if (notes.isEmpty()) "" else " [" + notes.joinToString(", ") + "]") +
+                (if (n["actions"].isEmpty()) "" else " {" + n["actions"] + "}")
         }
         for (k in n.kids) show(k, out, told)
     }

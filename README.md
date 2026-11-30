@@ -69,6 +69,13 @@ and granting rights are asked about every time, over the app they are about, as 
 told from what is written on the button (in English). Agents cannot type into password fields or
 work Pocketbolt's own buttons.
 
+Agents name things by their words, so it does not matter where they sit, and can send a whole job
+as a list of steps: you see the list and allow it, and it runs by itself, with nothing in between.
+
+What Android closes to everybody without root stays closed, such as other apps' databases and the
+layout of the home screen app. For Xiaomi phones there is `phone miui-backup`: if a local backup
+you made holds what you want changed, an agent can edit a copy of it, and you restore that.
+
 **Think about what you allow.** An agent that has been misled by something it read can do with the
 phone what somebody holding it unlocked could, and what it sees on the screen goes to its maker.
 Some banking apps refuse to run while an app has this kind of access, and Android's Advanced

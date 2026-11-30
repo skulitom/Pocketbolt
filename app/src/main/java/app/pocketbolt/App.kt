@@ -22,6 +22,7 @@ import app.pocketbolt.chat.ChatMeta
 import app.pocketbolt.chat.Item
 import app.pocketbolt.control.Control
 import app.pocketbolt.control.PhoneTools
+import app.pocketbolt.engine.Answer
 import app.pocketbolt.engine.Engines
 import app.pocketbolt.engine.FULL
 import app.pocketbolt.engine.s
@@ -274,7 +275,7 @@ class AppState(val app: Application) : BridgeHost {
         connectors = { connectors },
         onNeedsSignIn = { c -> agent(c.meta.engine).markSignedIn(false) },
         onLearn = { c, e -> agent(c.meta.engine).learn(e) },
-        onAsk = { c, a -> if (!phone.onScreen) Notify.ask(app, c, a) else if (!looksAt(c)) c.markUnread() },
+        onAsk = { c, a -> if (phone.onScreen) { if (!looksAt(c)) c.markUnread() } else if (!askThere(c, a)) Notify.ask(app, c, a) },
         onTurnEnd = ::turnEnded,
         onStop = ::stopControl,
     )
@@ -383,6 +384,7 @@ class AppState(val app: Application) : BridgeHost {
     override suspend fun tool(session: String, name: String, args: JsonObject): Reply = when (name) {
         "suggest_command" -> suggest(session, args)
         "phone_shell" -> phoneTools.shell(session, args)
+        "phone_touch" -> phoneTools.touch(session, args)
         "phone_screen" -> phoneTools.screen(session, args)
         "list_runs" -> {
             val n = Mcp.intArg(args, "limit", 15).coerceIn(1, 100)
@@ -435,10 +437,30 @@ class AppState(val app: Application) : BridgeHost {
         return Reply(text + note)
     }
 
+    /** Set by the activity: goes out of the way of the app that was there before. */
+    var leave: (() -> Unit)? = null
+
+    /** A question about the phone is asked where the person is looking, over the app it is about. */
+    private fun askThere(c: Chat, a: Item.Ask): Boolean {
+        val h = Control.hands
+        if (a.tool != Chat.PHONE || h == null || h.locked || !app.getSystemService(PowerManager::class.java).isInteractive) return false
+        h.overlay.ask(
+            "Let ${agent(c.meta.engine).spec.label} do this?", a.detail, a.title,
+            listOfNotNull(
+                "Allow" to { c.answer(a, Answer.Allow, "Allowed") },
+                if (!a.canAllowSession) null else if (c.meta.mode == FULL) "Stop asking" to { c.answer(a, Answer.AllowSession, "Allowed, with what follows in chats with full access") }
+                else "For 30 min" to { c.answer(a, Answer.AllowSession, "Allowed, with what follows for 30 minutes") },
+                "Deny" to { c.answer(a, Answer.Deny("The user declined this."), "Denied") },
+            ),
+        )
+        return true
+    }
+
     /** Stop means stop: nothing of the agent's goes on touching the phone, and it has to ask again. */
     private fun stopControl(c: Chat) {
         if (phoneTools.stop(c.meta.id)) Control.kill()
         if (c.busy) Control.askAgain()
+        Control.hands?.overlay?.hide()
     }
 
     override suspend fun call(session: String, argv: List<String>): Pair<Int, String> {

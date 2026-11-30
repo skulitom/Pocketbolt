@@ -15,6 +15,7 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
+import app.pocketbolt.control.Control
 import app.pocketbolt.engine.Answer
 import app.pocketbolt.runs.Run
 import app.pocketbolt.ui.visible
@@ -135,6 +136,8 @@ class ActionReceiver : BroadcastReceiver() {
         val (chat, item) = i.data?.schemeSpecificPart?.split('/', limit = 2)?.takeIf { it.size == 2 } ?: return
         val s = ctx.appState
         val c = s.chats.firstOrNull { it.meta.id == chat } ?: return
+        // Pressed by an agent that had the notifications open, for all that can be told.
+        if ((i.action == RUN || i.action == ALLOW) && Control.touchedJustNow) return
         when (i.action) {
             STOP -> c.interrupt()
             RUN -> s.runs.start(item)

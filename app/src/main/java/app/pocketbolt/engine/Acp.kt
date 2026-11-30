@@ -331,6 +331,7 @@ class AcpMap {
         "mcp_pocketbolt_read_run" -> "Read a command's output"
         "mcp_pocketbolt_phone_shell" -> "Run a command on the phone"
         "mcp_pocketbolt_phone_screen" -> "Look at the screen"
+        "mcp_pocketbolt_phone_touch" -> "Use the phone"
         else -> null
     }
 
@@ -392,7 +393,7 @@ class AcpMap {
          */
         fun isOurs(toolCall: JsonObject) = toolCall.s("name") in OURS
 
-        private val OURS = setOf("mcp_pocketbolt_suggest_command", "mcp_pocketbolt_list_runs", "mcp_pocketbolt_read_run", "mcp_pocketbolt_phone_shell", "mcp_pocketbolt_phone_screen")
+        private val OURS = setOf("mcp_pocketbolt_suggest_command", "mcp_pocketbolt_list_runs", "mcp_pocketbolt_read_run", "mcp_pocketbolt_phone_shell", "mcp_pocketbolt_phone_screen", "mcp_pocketbolt_phone_touch")
 
         /** Agents spell mode ids differently ("accept-edits", "acceptEdits", ".../auto"). */
         fun modeId(available: List<String>, want: String): String? {

@@ -7,6 +7,7 @@ import android.os.Looper
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.view.KeyCharacterMap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +19,38 @@ import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** What the app knows of phone control: whether a [Main] is there, and how long agents may use it unasked. */
+/** What the app knows of phone control: whether there are [Hands] and a [Main], and how long agents may use them unasked. */
 object Control {
+    /** The accessibility service, while the person has it turned on. */
+    var hands by mutableStateOf<Hands?>(null)
+        private set
+
+    internal fun handsAre(h: Hands?) {
+        hands = h
+        if (!any) reset()
+    }
+
+    /** An agent can do something on the phone. */
+    val any: Boolean get() = on || hands != null
+
+    /** When an agent last touched or ran something ([SystemClock.elapsedRealtime]). */
+    @Volatile private var touched = -TOUCH_MS
+
+    internal fun touching() {
+        touched = SystemClock.elapsedRealtime()
+    }
+
+    /** So recently that what was pressed may have been pressed by it. */
+    val touchedJustNow: Boolean get() = SystemClock.elapsedRealtime() - touched < TOUCH_MS
+
+    /** Android gives whatever is injected this device id, whatever it claims to be. */
+    internal fun injected(device: Int) = any && device == KeyCharacterMap.VIRTUAL_KEYBOARD
+
+    private fun reset() {
+        until = 0
+        full = false
+    }
+
     /** A process with adb's rights is there for the asking. */
     var on by mutableStateOf(false)
         private set
@@ -28,8 +59,8 @@ object Control {
     private var until by mutableLongStateOf(0L)
 
     /**
-     * Chats with full access need not ask: the person said so on a card. Kept by [Main], until the
-     * phone restarts, because the app's own files are within an agent's reach.
+     * Chats with full access need not ask: the person said so on a card. Kept in memory, and by
+     * [Main] if there is one, because the app's own files are within an agent's reach.
      */
     var full by mutableStateOf(false)
         private set
@@ -45,7 +76,7 @@ object Control {
     @Volatile private var remote: IBinder? = null
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
-    val free: Boolean get() = on && SystemClock.elapsedRealtime() < until
+    val free: Boolean get() = any && SystemClock.elapsedRealtime() < until
 
     /** By the clock on the wall, for showing. */
     val freeUntil: Long get() = System.currentTimeMillis() + (until - SystemClock.elapsedRealtime())
@@ -75,12 +106,12 @@ object Control {
             return gone()
         }
         if (old != null) tell(old, Wire.QUIT)
-        main.post { on = remote != null; until = 0; this.full = full }
+        main.post { on = remote != null; if (full) this.full = true else if (this.full) putFull(true) }
     }
 
     private fun gone() {
         remote = null
-        main.post { on = false; until = 0; full = false }
+        main.post { on = false; if (!any) reset() }
     }
 
     /** Ends it: from here on only adb can bring it back. */
@@ -154,6 +185,7 @@ object Control {
         return Result(said.toIntOrNull() ?: 124, kept.toByteArray(), more, said == Wire.LATE)
     }
 
+    private const val TOUCH_MS = 1_000L
     const val GRANT_MS = 30 * 60_000L
 }
 

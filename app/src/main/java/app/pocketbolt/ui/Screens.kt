@@ -115,9 +115,9 @@ fun SetupScreen(state: AppState, storage: Boolean, onDone: () -> Unit) {
         }
 
         var how by remember { mutableStateOf(false) }
-        if (how && !Control.on) HowToStart { how = false }
-        Step(6, "Phone control", Control.on, "Lets agents change Android's settings, manage apps, see the screen and use other apps for you. Android wants it started from a computer, once after each restart of the phone.") {
-            SmallButton("How to start it", filled = true) { how = true }
+        if (how && Control.hands == null) HowToTurnOn { how = false }
+        Step(6, "Phone control", Control.hands != null, "Lets agents change Android's settings, manage apps, see the screen and use other apps for you. Turned on here on the phone, once.") {
+            SmallButton("Turn on phone control", filled = true) { how = true }
         }
 
         if (state.anyReady) SmallButton("Start", filled = true, onClick = onDone)

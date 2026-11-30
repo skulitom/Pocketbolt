@@ -3,6 +3,8 @@ package app.pocketbolt
 import app.pocketbolt.bridge.Mcp
 import app.pocketbolt.bridge.Reply
 import app.pocketbolt.control.Grave
+import app.pocketbolt.control.GraveTouch
+import app.pocketbolt.control.Node
 import app.pocketbolt.control.Lookup
 import app.pocketbolt.control.ScreenText
 import app.pocketbolt.engine.ClaudeParser
@@ -215,7 +217,7 @@ class McpTest {
     }
 
     @Test fun lists() = assertEquals(
-        listOf("suggest_command", "list_runs", "read_run", "phone_shell", "phone_screen"),
+        listOf("suggest_command", "list_runs", "read_run", "phone_screen", "phone_touch", "phone_shell"),
         handle("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}""").o("result").a("tools").map { it.jsonObject.s("name") },
     )
 
@@ -270,6 +272,34 @@ class PhoneControlTest {
             "pm list packages\ninput tap 1 2", "dumpsys notification", "dumpsys activity", "settings put global x 1", "pm list packages | grep 'x' & input tap 1 2", "dumpsys package x | grep \"$(input tap 1 2)\"",
             "uiautomator dump", "screencap -p", "content query --uri content://sms", "input tap 1 2", "ps | xargs kill", "logcat -d", "pm list packages | tail -1 | tee /sdcard/x", "",
         )) assertFalse(c, Lookup.test(c))
+    }
+
+    @Test fun touchesThatAreAskedAboutEveryTime() {
+        for ((p, l, w) in listOf(
+            Triple("com.android.settings", "Uninstall", ""), Triple("com.android.settings", "OK", "Uninstall this app? Cancel OK"), Triple("com.miui.securitycenter", "Clear data", ""),
+            Triple("com.google.android.permissioncontroller", "While using the app", ""), Triple("com.miui.packageinstaller", "x", ""), Triple("com.android.vending", "1-tap", ""),
+            Triple("com.whatsapp", "Send", ""), Triple("com.android.settings", "Allow", "Allow USB debugging? Allow Cancel"), Triple("com.android.settings", "Accessibility", ""),
+            Triple("com.android.settings", "Developer options", ""), Triple("com.android.dialer", "Call", ""), Triple("com.shop", "Place order", ""), Triple("com.android.settings", "Reset all settings", ""),
+        )) assertTrue("$p $l", GraveTouch.test(p, l, w))
+    }
+
+    @Test fun ordinaryTouches() {
+        for ((p, l, w) in listOf(
+            Triple("com.android.settings", "Show notifications | From GetApps", "Uninstall Force stop"), Triple("com.miui.securitycenter", "Autostart", ""), Triple("com.android.settings", "Notifications", "Uninstall"),
+            Triple("com.android.settings", "OK", "Set font size Cancel OK"), Triple("com.android.settings", "All X notifications / on", ""), Triple("com.android.settings", "Force stop", ""), Triple("com.android.systemui", "Wi-Fi", ""),
+        )) assertFalse("$p $l", GraveTouch.test(p, l, w))
+    }
+
+    private fun n(text: String, box: String, vararg more: Pair<String, String>, kids: List<Node> = emptyList()) =
+        Node(mapOf("text" to text, "bounds" to box, "class" to "android.view.View", "package" to "p", *more), null).also { it.kids += kids }
+
+    @Test fun whatATouchWorks() {
+        val row = n("", "[0,100][720,200]", "clickable" to "true", kids = listOf(n("Show notifications", "[40,110][400,190]"), n("", "[600,110][700,190]", "checkable" to "true", "content-desc" to "Show notifications")))
+        val top = listOf(n("", "[0,0][720,1600]", kids = listOf(n("Title", "[0,0][720,90]"), row)))
+        assertEquals("Show notifications", ScreenText.label(ScreenText.at(top, 100, 150)))
+        assertTrue(ScreenText.at(top, 650, 150)!!.yes("checkable"))
+        assertEquals("Title", ScreenText.label(ScreenText.at(top, 100, 50)))
+        assertNull(ScreenText.at(top, 900, 50))
     }
 
     private val dump = """UI hierchary dumped to: /data/local/tmp/x.xml

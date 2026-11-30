@@ -13,8 +13,7 @@ photos, downloads and documents. No PC, no server, no root, no terminal.
   see the live output, the exit code and the log. You can edit the command first, type into
   it while it runs, or stop it.
 - **Phone control.** Agents change Android's settings, manage apps, read the screen and use
-  other apps for you. No root: you start it once from a computer with adb, and it lasts until the
-  phone restarts. See [below](#phone-control).
+  other apps for you, all on the phone: no computer, no root. See [below](#phone-control).
 - **Agents also work on their own.** In Auto mode they run commands themselves and hand you
   one only when it needs you. "Ask first" asks before each step; "Full access" never asks.
 - **In the background.** They keep going while you use other apps, and tell you when they are
@@ -39,7 +38,7 @@ Read this part.
   first" in the chat if you would rather approve each step. "Full access" removes the reviewer
   too: only give it for work you could redo. Leave file access off and it sees
   only its own folder.
-- **Phone control is powerful.** Read [its section](#phone-control) before you start it.
+- **Phone control is powerful.** Read [its section](#phone-control) before you turn it on.
 - **proot is not a sandbox.** What runs inside can reach everything the app can, including
   the agents' sign-ins.
 - **It is young.** It has been tested on one phone (Xiaomi POCO C65, Android 15). It needs a
@@ -58,21 +57,32 @@ Read this part.
 
 ## Phone control
 
-Android gives apps no right to change its settings, look at the screen or touch other apps, and
-gives it to adb. So plug the phone into a computer once, with USB debugging on, and run:
+Turn it on once, on the phone: **Settings, Phone control, Turn on** shows you where in Android's
+accessibility settings. It stays on when the phone restarts. If Android calls the setting
+restricted, as it does for some apps that are not from a store, App info has *Allow restricted
+settings* in its menu.
+
+From then on an agent can open apps and pages of the settings, read what is on the screen, tap,
+swipe and type. It asks first: allow one step, or let it go ahead for 30 minutes. A strip at the
+top of the screen shows when one is at work, with **Stop**. Deleting, sending, paying, installing
+and granting rights are asked about every time, over the app they are about, as far as they can be
+told from what is written on the button (in English). Agents cannot type into password fields or
+work Pocketbolt's own buttons.
+
+**Think about what you allow.** An agent that has been misled by something it read can do with the
+phone what somebody holding it unlocked could, and what it sees on the screen goes to its maker.
+Some banking apps refuse to run while an app has this kind of access, and Android's Advanced
+Protection does not allow it.
+
+**Optional: adb rights.** A few things have no button, such as removing built-in apps. For those,
+plug the phone into a computer with USB debugging on, and run (in PowerShell or any Unix shell):
 
     adb shell 'CLASSPATH=$(pm path app.pocketbolt | cut -d: -f2) app_process / app.pocketbolt.control.Main'
 
-(PowerShell or any Unix shell.) Then unplug it. It stays on until the phone restarts, over updates
-of Pocketbolt too, with no Wi-Fi and no open port. Turning USB debugging off ends it, and on some
-phones so does changing the USB mode: leave that on charging. On Xiaomi, Redmi and POCO phones, tapping and
-changing permissions also need "USB debugging (Security settings)" in Developer options.
-
-In Auto, agents look things up by themselves, and ask before they change something or look at the
-screen. You can let them go ahead for 30 minutes. With full access they ask once. What cannot be
-undone, contacts other people or widens their own rights is asked about every time. **Think about
-what you allow.** An agent that has been misled by something it read can do with the phone what
-somebody holding it unlocked could, and what it sees on the screen goes to its maker.
+It lasts until the phone restarts, over updates of Pocketbolt too, with no Wi-Fi and no open port.
+Turning USB debugging off ends it, and on some phones so does changing the USB mode. Xiaomi, Redmi
+and POCO phones want "USB debugging (Security settings)" as well. In Auto, agents look things up
+by themselves with it, and ask before they change something.
 
 ## Updates
 

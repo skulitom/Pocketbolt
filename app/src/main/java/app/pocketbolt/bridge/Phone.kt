@@ -135,18 +135,16 @@ class Phone(private val app: Application, private val guest: Guest) {
 
     /** A page of Android's settings, for the person to change something on it. */
     private suspend fun settings(page: String, pkg: String): Pair<Int, String> {
-        val action = PAGES[page] ?: return 64 to "usage: phone settings [<page> [<package>]]   pages: ${PAGES.keys.joinToString(", ")}"
+        if (page !in PAGES) return 64 to "usage: phone settings [<page> [<package>]]   pages: ${PAGES.keys.joinToString(", ")}"
         val perApp = page in PER_APP
-        if (perApp && pkg.isEmpty()) return 64 to "usage: phone settings $page <package>"
+        if (perApp && page(page, pkg) == null) return 64 to "usage: phone settings $page <package>"
         val label = if (pkg.isEmpty()) "" else try {
             app.packageManager.run { getApplicationLabel(getApplicationInfo(pkg, 0)) }.toString()
         } catch (_: Exception) {
             pkg
         }
         if (!ask("Open this page of the settings?", page.replace('-', ' ') + if (perApp) ": $label" else "")) return refused
-        val i = Intent(action)
-        if (page == "notifications") i.putExtra(Settings.EXTRA_APP_PACKAGE, pkg) else if (perApp) i.data = Uri.fromParts("package", pkg, null)
-        return launch(i).let { (code, text) -> if (code == 0) 0 to "Opened. The user changes it there; you cannot see it." else code to text }
+        return launch(page(page, pkg)!!).let { (code, text) -> if (code == 0) 0 to "Opened. The user changes it there; you cannot see it." else code to text }
     }
 
     private suspend fun launch(i: Intent): Pair<Int, String> = withContext(Dispatchers.Main) {
@@ -201,7 +199,15 @@ class Phone(private val app: Application, private val guest: Guest) {
         """.trimIndent()
     }
 
-    private companion object {
+    companion object {
+        /** Null for a page there is none of, or one that needs a package. */
+        fun page(page: String, pkg: String): Intent? {
+            val i = Intent(PAGES[page] ?: return null)
+            if (page !in PER_APP) return i
+            if (!pkg.matches(Regex("[A-Za-z][\\w.]*"))) return null
+            return if (page == "notifications") i.putExtra(Settings.EXTRA_APP_PACKAGE, pkg) else i.setData(Uri.fromParts("package", pkg, null))
+        }
+
         val PER_APP = setOf("app", "notifications")
         val PAGES = linkedMapOf(
             "main" to Settings.ACTION_SETTINGS,

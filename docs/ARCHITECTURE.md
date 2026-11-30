@@ -10,7 +10,8 @@
  engine/   Engine ◀── stream-json / JSON-RPC ─────▶ claude, codex, agy
                           pipes                        │ stdio MCP
  bridge/   unix socket ◀───────────────────────────── pocketbolt-bridge, phone, open-url
- control/  phone_shell, phone_screen ── binder ─────▶ Main: a process of adb's user, outside the app
+ control/  phone_touch, phone_screen ── Hands: the accessibility service, in the app
+           phone_shell ── binder ───────────────────▶ Main: a process of adb's user, outside the app
  runs/     every command ── pty ──────────────────▶ bash -c …
               │                        └ or Android's /system/bin/sh, without proot
               └─ /pocketbolt/runs/<id>/run.json, output.log   (readable from the guest)
@@ -67,29 +68,42 @@ wherever it applies, never a starting point. It is not a CLI's skip-all-checks f
 CLI runs in its asking mode, and `Chat` answers "allow". Questions only a person can answer
 (a choice, a go-ahead for a plan) still wait for them.
 
-**Phone control: adb's rights, and nothing but adb can start it.** Android gives an app no way
-to change settings, manage other apps, read the screen or touch it. adb has all of that. So
-`control/Main.kt`, a class in the APK, is started by a person over adb (`app_process`, as scrcpy
-and Shizuku do), detaches, and stays until the phone restarts. There is no port to find and no
-Wi-Fi involved. It hands a binder to the app's own process through a content provider that
+**Phone control needs no computer.** Android gives an app no way to change settings, see the
+screen or touch other apps, except as an accessibility service. `control/Hands.kt` is one: the
+person turns it on once, on the phone, and Android binds it again after every restart. It reads
+windows as a list of things with places (`Screen.kt`), makes gestures, types, and opens apps and
+settings pages. It follows no events, and does nothing unless `PhoneTools` calls it. It is not
+declared a tool for people with disabilities, because it is not one, so Android's Advanced
+Protection shuts it out. There is nothing in Pocketbolt that turns it on by itself.
+
+**adb's rights are an extra.** What has no button needs `pm`, `appops` and the like with adb's
+uid. `control/Main.kt`, a class in the APK, is started by a person over adb (`app_process`, as
+scrcpy and Shizuku do), detaches, and stays until the phone restarts. There is no port to find and
+no Wi-Fi involved. It hands a binder to the app's own process through a content provider that
 Android resolves, finds the app again when it restarts, and becomes the new version of itself
 when the app is updated. The command a person types loads the installed APK and no other file:
 a script in storage could have been changed by an agent.
 
-**Who may use it is decided in the app, in one place.** Agents run as the app's uid, but in other
-processes, and the binder is in none of them; they get there by asking (`phone_shell` and
-`phone_screen`, `control/PhoneTools.kt`), and the CLIs' own permission modes play no part. It is
-there by default, and follows the chat's mode: in Auto an agent looks things up by itself
-(`Lookup`: a short list of commands, with no way to chain another) and asks before it changes
-something or looks at the screen; the person can let agents go ahead for half an hour. In full
-access it asks once, until the phone restarts. What cannot be undone, speaks to others, costs
-money or widens an agent's rights is asked about every time (`Grave`): a guard against slips, not
-against a command written to get past it. These answers are kept in memory, here and in `Main`,
-never in a file. The quick button of a notification never gives it.
+**Who may use either is decided in the app, in one place.** Agents run as the app's uid, but in
+other processes: the service and the binder are in none of them. They get there by asking
+(`control/PhoneTools.kt`), and the CLIs' own permission modes play no part. It follows the chat's
+mode: in Auto an agent asks, and the person can let agents go ahead for half an hour; with adb's
+rights it looks things up by itself (`Lookup`: a short list of commands, with no way to chain
+another). In full access it asks once. What cannot be undone, speaks to others, costs money or
+widens an agent's rights is asked about every time (`Grave` for commands, `GraveTouch` for what
+is written on a button and around it): guards against slips, not against somebody trying to get
+past them. These answers are kept in memory, never in a file.
 
-**What agents inject does not work Pocketbolt.** Android marks injected touches and keys with the
-virtual keyboard's device id, whatever they claim. While phone control is on, the activity drops
-them, so an agent that taps its way through the phone cannot press its own Allow.
+**The question is asked where the person is.** Over the app it is about (`Overlay`), in
+Pocketbolt's words ("Tap “Clear data” in Settings"), with the agent's own words below them and
+marked as such. After a yes, what is at that point of the screen has to be what was asked about,
+or nothing happens. Whenever an agent works in another app, a strip says so, with Stop.
+
+**Agents do not work Pocketbolt.** `Hands` refuses points on Pocketbolt's windows and leaves them
+out of what it reads, and refuses password fields. Android marks what adb injects with the virtual
+keyboard's device id, whatever it claims; the activity and the overlay drop that. Run and Allow in
+a notification do nothing within a second of a touch or command of an agent's, and permission for
+the phone is never given from a notification at all.
 
 **A command that ends is gone.** `Main` makes itself the reaper of whatever its commands leave
 behind, runs one at a time, and kills what is left when it ends, runs out of time, is stopped, or
@@ -145,7 +159,9 @@ agent is doing something, not while the next move is a tap.
 ## Limits worth knowing
 
 - Not root. Other apps' private data is out of reach, with phone control too.
-- Phone control ends when the phone restarts, and whenever Android restarts its adb service:
+- Force-stopping Pocketbolt turns its accessibility service off; Android does that. Makers with
+  aggressive task killers may too. Secure windows can be listed, but their pictures are black.
+- adb's rights end when the phone restarts, and whenever Android restarts its adb service:
   when USB debugging is turned off, and on some phones when the USB mode is changed. Android
   ends everything that service ever started, and leaves no way out of its control group. Makers keep some
   things from adb as well: Xiaomi wants "USB debugging (Security settings)" for touches and
@@ -175,7 +191,7 @@ agent is doing something, not while the next move is a tap.
   mode, Auto, it does so without asking; only the maker's reviewer stands in between.
   "Ask first" is one menu away, per agent.
 - Within the half hour, or with full access, an agent with phone control can do what anyone
-  holding the unlocked phone and an adb cable could: read messages on the screen, type, send.
+  holding the unlocked phone (and, with adb's rights, an adb cable) could: read messages on the screen, type, send.
   That includes ways around the guards above that take some doing, such as accessibility actions
   from a program of its own. What it reads may try to talk it into something. The answer to that
   is not to give it more than the task needs.

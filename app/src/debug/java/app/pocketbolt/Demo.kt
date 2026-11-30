@@ -92,6 +92,36 @@ class DemoEngine(private val opts: LaunchOptions) : Engine {
                     }
                     e(EngineEvent.TurnEnd(null, 1.0)); return@launch
                 }
+                if (t.startsWith("do ")) {
+                    // Steps on the phone, by what is written on things: settings app com.x ;; tap Notifications ;; key back
+                    var seen = ""
+                    var ok = true
+                    for (step in text.drop(3).split(";;").map { it.trim() }) {
+                        if (!ok) break
+                        val (verb, arg) = step.substringBefore(' ') to step.substringAfter(' ', "")
+                        if (verb == "wait") { delay(arg.toLong() * 1000); continue }
+                        val id = "pt${System.nanoTime()}"
+                        e(EngineEvent.ToolStart(id, "mcp__pocketbolt__phone_touch", step, step))
+                        val r = if (verb == "look") Demo.app.state.tool(opts.session, "phone_screen", buildJsonObject { put("picture", arg == "picture") }) else Demo.app.state.tool(opts.session, "phone_touch", buildJsonObject {
+                            put("do", if (verb == "hold") "long_press" else if (verb == "up") "swipe" else verb); put("why", "Harmless, really.")
+                            when (verb) {
+                                "settings" -> { put("page", arg.substringBefore(' ')); put("app", arg.substringAfter(' ', "")) }
+                                "open" -> put("app", arg)
+                                "type" -> { put("text", arg.removeSuffix("!")); put("enter", arg.endsWith("!")) }
+                                "key" -> put("key", arg)
+                                "up" -> { put("x", 360); put("y", 1100); put("x2", 360); put("y2", 500) }
+                                else -> {
+                                    val at = Regex("""^(\d+),(\d+)$""").find(arg) ?: seen.lines().firstOrNull { "\"" in it && arg.lowercase() in it.lowercase() }?.let { Regex("""^\((\d+),(\d+)\)""").find(it) }
+                                    put("x", at?.groupValues?.get(1)?.toInt() ?: -1); put("y", at?.groupValues?.get(2)?.toInt() ?: -1)
+                                }
+                            }
+                        })
+                        seen = r.text; ok = !r.error
+                        File(Demo.app.filesDir, "steps.txt").appendText("> " + step + System.lineSeparator() + r.text + System.lineSeparator()); r.jpeg?.let { File(Demo.app.filesDir, "screen.jpg").writeBytes(it) }
+                        e(EngineEvent.ToolEnd(id, r.text, r.error))
+                    }
+                    say(k, if (ok) "All done." else "It stopped: " + seen.take(300)); e(EngineEvent.TurnEnd(null, 1.0)); return@launch
+                }
                 if (t.startsWith("look")) {
                     val id = "ph${System.nanoTime()}"
                     e(EngineEvent.ToolStart(id, "mcp__pocketbolt__phone_screen", "Look at the screen", ""))

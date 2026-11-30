@@ -483,6 +483,16 @@ internal object Describe {
         "mcp__pocketbolt__list_runs" -> "List recent commands"
         "mcp__pocketbolt__phone_shell" -> i.s("why")?.ifBlank { null } ?: "Run a command on the phone"
         "mcp__pocketbolt__phone_screen" -> "Look at the screen"
+        "mcp__pocketbolt__phone_touch" -> when (i.s("do")) {
+            "open" -> "Open ${i.s("app").orEmpty()}"
+            "settings" -> "Open the settings: ${i.s("page").orEmpty().replace('-', ' ')}"
+            "tap" -> "Tap"
+            "long_press" -> "Press and hold"
+            "swipe" -> "Swipe"
+            "type" -> "Type “${i.s("text").orEmpty().take(60)}”"
+            "key" -> "Press ${i.s("key").orEmpty().replace('_', ' ')}"
+            else -> "Use the phone"
+        } + (i.s("why")?.ifBlank { null }?.let { ": $it" } ?: "")
         else -> tool.removePrefix("mcp__").replace("__", ": ")
     }
 

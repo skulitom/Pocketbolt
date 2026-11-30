@@ -20,6 +20,8 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import androidx.activity.ComponentActivity
+import app.pocketbolt.chat.Item
+import app.pocketbolt.engine.Answer
 
 /**
  * Debug builds, adb only (guarded by DUMP like [DebugExec]): lets a test press this
@@ -36,6 +38,18 @@ class DebugUi : BroadcastReceiver() {
                 ?.commitText(i.getStringExtra("text").orEmpty(), 1)
             "clear" -> windows().firstNotNullOfOrNull { it.findFocus() }?.onCreateInputConnection(EditorInfo())
                 ?.run { setSelection(0, 0); deleteSurroundingText(0, 100_000) }
+            // What is written in the box, sent: with the keyboard up there is no telling where Send is.
+            "send" -> a.appState.current?.let { c -> c.draft.let { t -> if (t.isNotBlank()) { c.draft = ""; c.send(t) } } }
+            // Answers the question that is open in the chat, as its buttons would.
+            "answer" -> a.appState.current?.let { c ->
+                c.items.filterIsInstance<Item.Ask>().lastOrNull { it.answer.isEmpty() }?.let { q ->
+                    when (i.getStringExtra("as")) {
+                        "allow" -> c.answer(q, Answer.Allow, "Allowed")
+                        "session" -> if (q.canAllowSession) c.answer(q, Answer.AllowSession, "Allowed, with what follows for 30 minutes")
+                        "deny" -> c.answer(q, Answer.Deny("The user declined this."), "Denied")
+                    }
+                }
+            }
             "back" -> (a as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
         }
     }

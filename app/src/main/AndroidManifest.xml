@@ -79,6 +79,20 @@
             </intent-filter>
         </receiver>
 
+        <!-- Phone control without a computer. Android binds it once the person has turned it on in the accessibility settings. -->
+        <service
+            android:name=".control.Hands"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/hands" />
+        </service>
+
         <!-- Phone control (control/Main.kt). adb and the system hold DUMP, apps do not; the caller's uid is checked as well. -->
         <provider
             android:name=".control.ControlProvider"

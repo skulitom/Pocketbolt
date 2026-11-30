@@ -6,30 +6,33 @@ import org.xml.sax.helpers.DefaultHandler
 import java.io.StringReader
 import javax.xml.parsers.SAXParserFactory
 
-/** What `uiautomator dump` says is on the screen, as a list an agent can read: one line per thing, with where to touch it. */
+/** One thing on the screen, under the names `uiautomator dump` gives its properties. */
+internal class Node(val a: Map<String, String>, val parent: Node?) {
+    val kids = ArrayList<Node>()
+    operator fun get(k: String) = a[k].orEmpty()
+    fun yes(k: String) = a[k] == "true"
+    val own: String get() = listOf(get("text"), get("content-desc"), get("state")).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" / ")
+    val acts: Boolean get() = yes("clickable") || yes("checkable") || yes("long-clickable") || yes("editable") || get("class").endsWith("EditText")
+    val box: List<Int> = Regex("-?\\d+").findAll(get("bounds")).map { it.value.toInt() }.toList()
+    fun has(x: Int, y: Int) = box.size == 4 && x >= box[0] && x < box[2] && y >= box[1] && y < box[3]
+}
+
+/** What is on the screen, as a list an agent can read: one line per thing, with where to touch it. */
 internal object ScreenText {
     const val FILE = "/data/local/tmp/pocketbolt-screen.xml"
 
     /** The dump goes to a file first: without a terminal there is no /dev/tty to print it on. */
     const val DUMP = "uiautomator dump $FILE && cat $FILE; r=\$?; rm -f $FILE; exit \$r"
 
-    private class Node(val a: Map<String, String>, val parent: Node?) {
-        val kids = ArrayList<Node>()
-        operator fun get(k: String) = a[k].orEmpty()
-        fun yes(k: String) = a[k] == "true"
-        val own: String get() = listOf(get("text"), get("content-desc")).map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString(" / ")
-        val acts: Boolean get() = yes("clickable") || yes("checkable") || yes("long-clickable") || get("class").endsWith("EditText")
-        val box: List<Int> = Regex("-?\\d+").findAll(get("bounds")).map { it.value.toInt() }.toList()
-    }
-
     /** Null if [dump] has no screen in it. */
-    fun list(dump: String): String? {
+    fun list(dump: String): String? = parse(dump)?.let(::format)
+
+    private fun parse(dump: String): List<Node>? {
         val from = dump.indexOf("<?xml").takeIf { it >= 0 } ?: dump.indexOf("<hierarchy").takeIf { it >= 0 } ?: return null
         val to = dump.lastIndexOf("</hierarchy>").takeIf { it >= 0 } ?: return null
         val top = ArrayList<Node>()
         var at: Node? = null
-        val f = SAXParserFactory.newInstance()
-        f.newSAXParser().parse(
+        SAXParserFactory.newInstance().newSAXParser().parse(
             InputSource(StringReader(dump.substring(from, to + "</hierarchy>".length))),
             object : DefaultHandler() {
                 override fun startElement(uri: String?, local: String?, name: String?, a: Attributes) {
@@ -47,9 +50,17 @@ internal object ScreenText {
                 override fun resolveEntity(publicId: String?, systemId: String?) = InputSource(StringReader(""))
             },
         )
+        return top
+    }
+
+    fun format(top: List<Node>): String {
         val lines = ArrayList<String>()
+        var app = ""
         for (t in top) {
-            if (lines.lastOrNull() != t["package"]) lines += "app: ${t["package"]}" + (if (t.box.size == 4) ", ${t.box[2] - t.box[0]}x${t.box[3] - t.box[1]}" else "")
+            if (t["package"] != app) {
+                app = t["package"]
+                lines += "app: $app" + (if (t.box.size == 4) ", ${t.box[2] - t.box[0]}x${t.box[3] - t.box[1]}" else "")
+            }
             show(t, lines, HashSet())
         }
         val cut = lines.size - MAX
@@ -82,5 +93,47 @@ internal object ScreenText {
         else (if (k.own.isEmpty()) emptyList() else listOf(k.own).also { told += k }) + words(k, told)
     }
 
+    /** What a touch at a point would work, in its own words: the innermost thing there that can be worked, or else the innermost thing. */
+    fun at(top: List<Node>, x: Int, y: Int): Node? {
+        var hit: Node? = null
+        var acting: Node? = null
+        fun down(n: Node) {
+            if (!n.has(x, y)) return
+            hit = n
+            if (n.acts) acting = n
+            n.kids.forEach(::down)
+        }
+        top.forEach(::down)
+        return acting ?: hit
+    }
+
+    fun label(n: Node?): String = n?.run { own.ifEmpty { words(this, HashSet()).joinToString(" | ") } }.orEmpty()
+
+    /** Everything written in a window, for judging what its "OK" would do. */
+    fun all(top: List<Node>): String = top.joinToString(" ") { n -> n.own + " " + all(n.kids) }
+
     private const val MAX = 220
+}
+
+/**
+ * Which touches are asked about every time. As with [Grave], this guards against slips. It can only
+ * go by what is written on the screen, in English.
+ */
+internal object GraveTouch {
+    private val WORDS = Regex(
+        "\\b(?:uninstall|delete|erase|remove|clear|wipe|reset|format|factory|pay|buy|purchase|order|checkout|subscribe|donate|transfer|withdraw|bid|trade|" +
+            "send|reply|call|dial|post|publish|submit|share|forward|install|sign out|log out|deactivate|disable account|close account|unlock|unpair)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+    private val CONFIRM = Regex("(?:ok|okay|yes|confirm|continue|proceed|agree|accept|allow|next|turn off|turn on|done|got it)\\b.*", RegexOption.IGNORE_CASE)
+
+    /** Where Android and its makers ask for rights, and where money changes hands. */
+    private val APPS = Regex(".*(?:permissioncontroller|packageinstaller|com\\.android\\.vending|\\.wallet|walletnfcrel|\\.pay\\b|paisa|payments|\\.bank|banking).*", RegexOption.IGNORE_CASE)
+
+    /** The pages of the settings that decide who may control the phone. */
+    private val RIGHTS = Regex("\\b(?:accessibility|device admin|developer options|usb debugging|wireless debugging|unknown (?:apps|sources)|play protect|verify apps|screen lock|fingerprint|face unlock)\\b", RegexOption.IGNORE_CASE)
+
+    fun test(pkg: String, label: String, window: String): Boolean =
+        APPS.matches(pkg) || WORDS.containsMatchIn(label) || RIGHTS.containsMatchIn(label) ||
+            (CONFIRM.matches(label.trim()) && (WORDS.containsMatchIn(window) || RIGHTS.containsMatchIn(window)))
 }

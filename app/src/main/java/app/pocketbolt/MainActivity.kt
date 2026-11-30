@@ -1,11 +1,12 @@
 package app.pocketbolt
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
-import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -88,7 +89,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Light icons on the bars: the app is dark whatever the phone is set to.
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        state.leave = { moveTaskToBack(true) }
         screen = savedInstanceState?.getString("screen")?.let { s -> Screen.entries.firstOrNull { it.name == s } }
         // Once only: not again on a rotation, nor when the app is brought back from the list of recent apps.
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) take(intent)
@@ -130,7 +133,7 @@ class MainActivity : ComponentActivity() {
      * that taps its way through the phone must not get to press its own Allow. Android gives whatever
      * is injected this device id, whatever it claims to be. Back, and what a keyboard app types, pass.
      */
-    private fun injected(device: Int) = Control.on && device == KeyCharacterMap.VIRTUAL_KEYBOARD
+    private fun injected(device: Int) = Control.injected(device)
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean = injected(e.deviceId) || super.dispatchTouchEvent(e)
 

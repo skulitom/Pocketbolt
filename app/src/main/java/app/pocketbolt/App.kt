@@ -21,7 +21,9 @@ import app.pocketbolt.chat.ChatFile
 import app.pocketbolt.chat.ChatMeta
 import app.pocketbolt.chat.Item
 import app.pocketbolt.control.Control
+import app.pocketbolt.control.Keep
 import app.pocketbolt.control.PhoneTools
+import app.pocketbolt.control.Watch
 import app.pocketbolt.engine.Answer
 import app.pocketbolt.engine.Engines
 import app.pocketbolt.engine.FULL
@@ -71,6 +73,7 @@ class AppState(val app: Application) : BridgeHost {
     val phone = Phone(app, guest)
     val updater = Updater(this)
     val usage = Usage(this)
+    val watch = Watch(app, scope) { Notify.control(app, it.takeIf { !phone.onScreen }) }
     private val bridge = Bridge(guest, scope, this)
     private val phoneTools = PhoneTools(this)
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -134,6 +137,9 @@ class AppState(val app: Application) : BridgeHost {
         agents.forEach { it.look() }
         updater.start()
         usage.start()
+        Control.changed = watch::changed
+        watch.begin(everAsked = chats.any { c -> c.items.any { it is Item.Ask && it.tool == Chat.PHONE } })
+        scope.launch { Control.keep(withContext(Dispatchers.IO) { Keep.valid(app) }) }
         scope.launch {
             runs.ended.collect { r ->
                 agents.firstOrNull { it.installRun == r.id }?.onInstallEnded()
@@ -229,7 +235,17 @@ class AppState(val app: Application) : BridgeHost {
     var canNotify by mutableStateOf(false)
         private set
 
+    /** Xiaomi's switch for apps that start by themselves. Null if that cannot be told. */
+    var autostart by mutableStateOf<Boolean?>(null)
+        private set
+
     fun refreshAccess() {
+        if (Watch.xiaomi) autostart = try {
+            Class.forName("android.miui.AppOpsUtils").getMethod("getApplicationAutoStart", Context::class.java, String::class.java).invoke(null, app, app.packageName) == 0
+        } catch (_: Exception) {
+            null
+        }
+        watch.look()
         background = app.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(app.packageName)
         canNotify = app.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
     }

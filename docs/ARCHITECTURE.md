@@ -105,7 +105,21 @@ rights it looks things up by itself (`Lookup`: a short list of commands, with no
 another). In full access it asks once. What cannot be undone, speaks to others, costs money or
 widens an agent's rights is asked about every time (`Grave` for commands, `GraveTouch` for what
 is written on a button and around it): guards against slips, not against somebody trying to get
-past them. These answers are kept in memory, never in a file.
+past them. These answers are kept in memory, never in a file that could be written by an agent.
+
+**What is lost is said.** An update ends the app's process, and Android binds the service again
+within seconds (checked on Android 14, also through the app's own updater). Phone makers' cleaners
+may take it away for good, and nothing in Pocketbolt can or should turn it on again. So
+`control/Watch.kt` notes that it was on, looks whether it still is after each start, waits for a
+slow phone, tells "off" from "on in the settings, but never started", asks Android's record of
+process ends why, and says it: in a notification, over the chat, in Settings, and to the agent that
+tries. Nothing depends on that note.
+
+**"Stop asking" can be kept.** An update or a restart would bring the questions back. Written to a
+file it would be worth nothing, because agents can write the app's files. `control/Keep.kt` signs it
+with a key that Android's key store made and lets be used once for each fingerprint or PIN. Looked at
+again at each start: that the key was made there (not imported by somebody who kept a copy), that it
+asks every time, and that the signature is its own. Deleting either only brings the questions back.
 
 **The question is asked where the person is.** Over the app it is about (`Overlay`), in
 Pocketbolt's words ("Tap “Clear data” in Settings"), with the agent's own words below them and
@@ -220,8 +234,9 @@ agent is doing something, not while the next move is a tap.
   from a program of its own. What it reads may try to talk it into something. The answer to that
   is not to give it more than the task needs.
 - An agent can change the app's private files (see above), and so a chat's mode. That alone gives
-  it no phone control: the person's answer is not in a file. But after "Stop asking", a chat that
-  an agent has put into full access counts as one, once the app has restarted.
+  it no phone control: the person's answer is not in a file it could write. But after "Stop asking",
+  a chat that an agent has put into full access counts as one, once the app has restarted. With
+  "Keep it" that lasts until "Ask again".
 - The debug build has two adb-only receivers: `DebugExec` runs a script inside the
   app, `DebugUi` presses Pocketbolt's own buttons. Both require
   `android.permission.DUMP`, which only adb and the system hold, and both are absent

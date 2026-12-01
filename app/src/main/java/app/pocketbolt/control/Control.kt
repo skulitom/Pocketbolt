@@ -27,7 +27,20 @@ object Control {
 
     internal fun handsAre(h: Hands?) {
         hands = h
-        if (!any) reset()
+        if (!any) reset() else if (kept && !full) putFull(true)
+        changed()
+    }
+
+    /** Set by the app: something came or went. */
+    internal var changed: () -> Unit = {}
+
+    /** [full] has been sealed by the person ([Keep]), and is not over when this process is. */
+    var kept by mutableStateOf(false)
+        private set
+
+    internal fun keep(v: Boolean) {
+        kept = v
+        if (v && any && !full) putFull(true)
     }
 
     /** An agent can do something on the phone. */
@@ -91,6 +104,7 @@ object Control {
 
     /** [askAgain], in every chat. */
     fun askAgainEverywhere() {
+        kept = false
         askAgain()
         putFull(false)
     }
@@ -106,12 +120,20 @@ object Control {
             return gone()
         }
         if (old != null) tell(old, Wire.QUIT)
-        main.post { on = remote != null; if (full) this.full = true else if (this.full) putFull(true) }
+        main.post {
+            on = remote != null
+            if (full) this.full = true else if (this.full || kept) putFull(true)
+            changed()
+        }
     }
 
     private fun gone() {
         remote = null
-        main.post { on = false; if (!any) reset() }
+        main.post {
+            on = false
+            if (!any) reset()
+            changed()
+        }
     }
 
     /** Ends it: from here on only adb can bring it back. */

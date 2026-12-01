@@ -67,6 +67,7 @@ import app.pocketbolt.ui.ActivityView
 import app.pocketbolt.ui.ChatScreen
 import app.pocketbolt.ui.ChatsDrawer
 import app.pocketbolt.ui.CommandsScreen
+import app.pocketbolt.ui.ControlNotice
 import app.pocketbolt.ui.IconBtn
 import app.pocketbolt.ui.Icons
 import app.pocketbolt.ui.Mascot
@@ -128,6 +129,8 @@ class MainActivity : ComponentActivity() {
             state.receive(shared)
         } else if (i.data?.scheme == "pocketbolt" && i.data?.schemeSpecificPart == Notify.USAGE) {
             screen = Screen.USAGE
+        } else if (i.data?.scheme == "pocketbolt" && i.data?.schemeSpecificPart == Notify.SETTINGS) {
+            screen = Screen.SETTINGS
         } else if (i.data?.scheme == "pocketbolt") {
             state.openChat(i.data!!.schemeSpecificPart)
             screen = Screen.CHAT
@@ -203,6 +206,7 @@ private fun Root(state: AppState, storage: Boolean, screen: Screen, go: (Screen)
                     when (screen) { Screen.CHAT -> "Pocketbolt"; Screen.COMMANDS -> "Commands"; Screen.SETTINGS -> "Settings"; Screen.SETUP -> "Setup"; Screen.USAGE -> "Usage left" },
                     onBack = if (screen != Screen.CHAT && (state.linuxReady || usable)) ({ go(Screen.CHAT) }) else null, openChats,
                 )
+                if (chat != null) ControlNotice(state)
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         screen == Screen.SETUP -> SetupScreen(state, storage) { go(if (state.anyReady) Screen.CHAT else Screen.COMMANDS) }

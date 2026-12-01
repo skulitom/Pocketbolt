@@ -1,5 +1,6 @@
 <resources>
     <color name="icon_background">#173C31</color>
+    <color name="ground">#0E1513</color>
     <string name="app_name">Pocketbolt</string>
     <string name="hands_summary">Lets your agents use the phone for you</string>
     <string name="hands_description">With this on, the agents you chat with in Pocketbolt can read the screen, tap, swipe and type, to change settings and use apps for you.\n\nThey ask you first, unless you let them go ahead. A strip at the top of the screen shows when one is at work, with a Stop button. They cannot type into password fields or press Pocketbolt\'s own buttons. What they read on the screen goes to the maker of the agent.</string>
@@ -19,6 +20,7 @@
     <style name="Theme.Pocketbolt" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#0E1513</item>
+        <!-- A resource: from a plain value Android does not take the colour of the starting screen, which is then white. -->
+        <item name="android:windowBackground">@color/ground</item>
     </style>
 </resources>

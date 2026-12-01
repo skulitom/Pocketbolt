@@ -38,7 +38,7 @@ class PhoneTools(private val state: AppState) {
     suspend fun screen(session: String, args: JsonObject): Reply = withContext(Dispatchers.Main) {
         val picture = args.b("picture")
         val h = Control.hands
-        if (h == null && !Control.on) return@withContext Reply(OFF, error = true)
+        if (h == null && !Control.on) return@withContext Reply(off(), error = true)
         val asked = allowed(session, "", "Look at the screen" + if (picture) ", with a picture" else "")
         asked.no?.let { return@withContext it }
         if (h == null) return@withContext use(session) { throughShell(picture) }
@@ -72,7 +72,7 @@ class PhoneTools(private val state: AppState) {
     private class No(message: String) : Exception(message)
 
     suspend fun touch(session: String, args: JsonObject): Reply = withContext(Dispatchers.Main) {
-        val h = Control.hands ?: return@withContext Reply(if (Control.on) "phone_touch needs Phone control to be turned on in Pocketbolt's settings. Until then use phone_shell: input tap, input swipe, input text, input keyevent." else OFF, error = true)
+        val h = Control.hands ?: return@withContext Reply(if (Control.on) "phone_touch needs Phone control to be turned on in Pocketbolt's settings. Until then use phone_shell: input tap, input swipe, input text, input keyevent." else off(), error = true)
         shut(h)?.let { return@withContext it }
         val why = args.s("why").orEmpty().take(300)
         try {
@@ -332,7 +332,7 @@ class PhoneTools(private val state: AppState) {
         val command = args.s("command").orEmpty().trim().removePrefix("adb shell ").trim()
         if (command.isEmpty()) return Reply("command is empty", error = true)
         if (command.length > MAX_COMMAND) return Reply("The command is longer than $MAX_COMMAND characters.", error = true)
-        if (!Control.on) return Reply(if (Control.hands != null) NO_SHELL else OFF, error = true)
+        if (!Control.on) return Reply(if (Control.hands != null) NO_SHELL else off(), error = true)
         val seconds = Mcp.intArg(args, "seconds", 60).coerceIn(1, 300)
         allowed(session, args.s("why").orEmpty().take(300), command, Grave.test(command), Lookup.test(command)).no?.let { return it }
         return use(session) {
@@ -367,11 +367,13 @@ class PhoneTools(private val state: AppState) {
         } catch (e: java.io.IOException) {
             Reply(e.message ?: "Phone control did not answer.", error = true)
         } catch (_: android.os.RemoteException) {
-            Reply(OFF, error = true)
+            Reply(off(), error = true)
         } finally {
             running -= session
         }
     }
+
+    private fun off(): String = state.watch.lost?.let { "${it.title}. ${it.text} Pocketbolt shows the user a button for it. " }.orEmpty() + OFF
 
     /** [no]: what to tell the agent instead. [asked]: the person was asked, so time has passed. */
     private class Verdict(val no: Reply?, val asked: Boolean)

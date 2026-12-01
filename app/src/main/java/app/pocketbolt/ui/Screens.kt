@@ -60,6 +60,7 @@ import app.pocketbolt.Agent
 import app.pocketbolt.AppState
 import app.pocketbolt.BuildConfig
 import app.pocketbolt.control.Control
+import app.pocketbolt.control.Watch
 import app.pocketbolt.runs.RunState
 import app.pocketbolt.runs.Target
 import kotlinx.coroutines.launch
@@ -115,7 +116,7 @@ fun SetupScreen(state: AppState, storage: Boolean, onDone: () -> Unit) {
         }
 
         var how by remember { mutableStateOf(false) }
-        if (how && Control.hands == null) HowToTurnOn { how = false }
+        if (how && Control.hands == null) HowToTurnOn(state.watch.lost) { how = false }
         Step(6, "Phone control", Control.hands != null, "Lets agents change Android's settings, manage apps, see the screen and use other apps for you. Turned on here on the phone, once.") {
             SmallButton("Turn on phone control", filled = true) { how = true }
         }
@@ -266,7 +267,7 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, onUsa
             }
             Setting("Usage left", "The limits of your plans, and where to show them") { SmallButton("Open", onClick = onUsage) }
         }
-        PhoneControl()
+        PhoneControl(state)
         Section("This phone") {
             Setting("All files access", if (storage) "On: agents can read and change shared storage" else "Off: agents only see this app's own files", good = storage) {
                 SmallButton(if (storage) "Change" else "Allow") { open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}"))) }
@@ -275,6 +276,15 @@ fun SettingsScreen(state: AppState, storage: Boolean, onSetup: () -> Unit, onUsa
                 if (state.background) SmallButton("App info") { open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))) }
                 else SmallButton("Allow", filled = true) { open(unrestricted(ctx.packageName)) }
             }
+            if (Watch.xiaomi) Setting(
+                "Autostart",
+                when (state.autostart) {
+                    true -> "On: the phone lets Pocketbolt start by itself, so phone control comes back after updates and restarts"
+                    false -> "Off: the phone may keep Pocketbolt and phone control from coming back after updates and restarts"
+                    null -> "Allow it, so that phone control comes back after updates and restarts"
+                },
+                good = state.autostart != false,
+            ) { SmallButton(if (state.autostart == true) "Change" else "Allow", filled = state.autostart == false) { autostart(ctx) } }
             Setting("Notifications", if (state.canNotify) "On" else "Off: you will not hear when an agent is done or needs you", good = state.canNotify) {
                 if (state.canNotify) SmallButton("Change") { open(notifications(ctx.packageName)) }
                 else SmallButton("Allow", filled = true) { if (Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else open(notifications(ctx.packageName)) }

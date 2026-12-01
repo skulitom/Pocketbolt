@@ -31,6 +31,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -135,13 +136,21 @@ class Updater(private val state: AppState) {
         val c = open("https://api.github.com/repos/${BuildConfig.REPO}/releases/latest")
         try {
             when (c.responseCode) {
-                200 -> Release.parse(Json.parseToJsonElement(c.inputStream.readNBytes(1 shl 20).decodeToString()).jsonObject, BuildConfig.REPO)
+                200 -> Release.parse(Json.parseToJsonElement(c.inputStream.use { firstMegabyte(it) }).jsonObject, BuildConfig.REPO)
                 404 -> null
                 else -> throw IOException("GitHub answered ${c.responseCode}")
             }
         } finally {
             c.disconnect()
         }
+    }
+
+    /** More than this is not what was asked for. (readNBytes would do it, from Android 13 on.) */
+    private fun firstMegabyte(i: InputStream): String {
+        val b = ByteArray(1 shl 20)
+        var n = 0
+        while (n < b.size) n += i.read(b, n, b.size - n).also { if (it < 0) return String(b, 0, n) }
+        return String(b, 0, n)
     }
 
     private fun open(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {

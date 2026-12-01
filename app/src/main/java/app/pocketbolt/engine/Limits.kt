@@ -291,7 +291,7 @@ internal fun Guest.probe(argv: List<String>, env: Map<String, String>, lines: Li
     val found = CompletableFuture<Limits?>()
     thread(name = "probe-err", isDaemon = true) {
         try {
-            p.stderr?.copyTo(java.io.OutputStream.nullOutputStream())
+            p.stderr?.use { s -> ByteArray(4096).let { b -> while (s.read(b) >= 0) Unit } }
         } catch (_: Exception) {
         }
     }

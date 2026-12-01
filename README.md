@@ -65,12 +65,17 @@ accessibility settings. It stays on when the phone restarts. If Android calls th
 restricted, as it does for some apps that are not from a store, App info has *Allow restricted
 settings* in its menu.
 
+Updates leave it on. Should the phone turn it off all the same, as the cleaners of some makers do,
+Pocketbolt tells you, with what did it and a button to turn it on again. On Xiaomi, Redmi and POCO
+phones, allow **Autostart** (Settings, This phone) and lock Pocketbolt in the list of recent apps.
+
 From then on an agent can open apps and pages of the settings, read what is on the screen, tap,
-swipe and type. It asks first: allow one step, or let it go ahead for 30 minutes. A strip at the
-top of the screen shows when one is at work, with **Stop**. Deleting, sending, paying, installing
-and granting rights are asked about every time, over the app they are about, as far as they can be
-told from what is written on the button (in English). Agents cannot type into password fields or
-work Pocketbolt's own buttons.
+swipe and type. It asks first: allow one step, or let it go ahead for 30 minutes. In a chat with
+full access there is **Stop asking** instead, which you can keep over updates with your
+fingerprint or PIN. A strip at the top of the screen shows when one is at work, with **Stop**.
+Deleting, sending, paying, installing and granting rights are asked about every time, over the app
+they are about, as far as they can be told from what is written on the button (in English). Agents
+cannot type into password fields or work Pocketbolt's own buttons.
 
 Agents name things by their words, so it does not matter where they sit, and can send a whole job
 as a list of steps: you see the list and allow it, and it runs by itself, with nothing in between.

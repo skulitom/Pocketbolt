@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import app.pocketbolt.chat.Chat
 import app.pocketbolt.chat.Item
 import app.pocketbolt.control.Control
+import app.pocketbolt.control.Lost
 import app.pocketbolt.engine.Answer
 import app.pocketbolt.runs.Run
 import app.pocketbolt.ui.visible
@@ -29,6 +30,9 @@ object Notify {
 
     /** Opens the page about usage, in place of a chat. */
     const val USAGE = "usage"
+
+    /** Opens the settings. */
+    const val SETTINGS = "settings"
     private var next = 100
 
     fun channels(ctx: Context) {
@@ -121,6 +125,16 @@ object Notify {
     fun usage(ctx: Context, title: String, line: String, text: String) = post(ctx, 5, title, text, LEFT, open(ctx, USAGE), stays = true, line = line)
 
     fun noUsage(ctx: Context) = ctx.getSystemService(NotificationManager::class.java).cancel(5)
+
+    /** Phone control went off by itself. Said once for each time, and taken back when it is there again. */
+    fun control(ctx: Context, lost: Lost?) {
+        if (lost == null) return ctx.getSystemService(NotificationManager::class.java).cancel(6)
+        val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val which = "${lost.since} ${lost.stuck}"
+        if (prefs.getString("controlTold", "") == which) return
+        prefs.edit().putString("controlTold", which).apply()
+        post(ctx, 6, lost.title, lost.text, DONE, open(ctx, SETTINGS))
+    }
 
     /** Android's own install question, which an app that is not on screen may only ask through a notification. */
     fun install(ctx: Context, title: String, text: String, confirm: Intent?) =
